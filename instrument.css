@@ -1,0 +1,23 @@
+.instrument { padding: clamp(14px, 3vw, 24px); border: 1px solid var(--line); border-radius: 8px; background: var(--surface); }
+.instrument-actions { display: flex; flex-wrap: wrap; align-items: end; gap: 8px; }
+.instrument-actions .primary-button { margin-left: 0; }
+.instrument-actions button:disabled { opacity: .5; cursor: default; }
+.instrument-actions label { display: grid; gap: 4px; font-size: 13px; }
+.instrument-actions select { height: 42px; padding: 0 8px; border: 1px solid var(--line); border-radius: 6px; background: var(--bg); }
+.instrument-status { margin: 12px 0; font-size: 14px; color: var(--muted); overflow-wrap: anywhere; }
+.instrument-status[data-tone="error"] { color: #a62936; }
+.instrument-status[data-tone="success"] { color: var(--accent-hover); }
+.plot-screen { border: 1px solid #323e4a; border-radius: 6px; background: #17212b; }
+#plotCanvas { display: block; width: 100%; height: clamp(240px, 48vh, 380px); }
+.plot-legend { display: flex; flex-wrap: wrap; gap: 8px 16px; padding: 0; margin: 14px 0 0; list-style: none; font: 13px ui-monospace, monospace; }
+.plot-legend li { max-width: 100%; overflow-wrap: anywhere; }
+.plot-legend li::before { content: ""; display: inline-block; width: 9px; height: 9px; margin-right: 6px; border-radius: 50%; background: var(--series-color); }
+.frame-form { display: grid; gap: 8px; }
+.frame-form textarea { width: 100%; padding: 10px; border: 1px solid var(--line); border-radius: 6px; background: var(--bg); color: var(--text); font: 14px/1.5 ui-monospace, monospace; resize: vertical; }
+.frame-fields { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); margin: 12px 0; border-top: 1px solid var(--line); }
+.frame-fields[hidden] { display: none; }
+.frame-fields dt, .frame-fields dd { margin: 0; padding: 8px; border-bottom: 1px solid var(--line); overflow-wrap: anywhere; }
+.frame-fields dd { font: 14px/1.5 ui-monospace, monospace; }
+#frameRegisters table { width: 100%; max-width: 640px; border-collapse: collapse; text-align: left; font-size: 14px; }
+#frameRegisters caption { text-align: left; font-weight: 700; padding: 8px 0; }
+#frameRegisters th, #frameRegisters td { padding: 8px 4px; border-bottom: 1px solid var(--line); overflow-wrap: anywhere; }

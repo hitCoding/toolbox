@@ -1,0 +1,21 @@
+<section class="instrument" aria-label="报文解析" data-en-aria-label="Frame parser">
+  <form id="frameForm" class="frame-form">
+    <label for="frameInput" data-en="RTU frame in hexadecimal">RTU 十六进制报文</label>
+    <textarea id="frameInput" rows="3" spellcheck="false" maxlength="8192">01 03 00 00 00 0A C5 CD</textarea>
+    <div class="instrument-actions">
+      <button class="primary-button" type="submit" data-en="Decode frame">解析报文</button>
+      <button class="secondary-button" type="button" data-frame="01 03 00 00 00 0A C5 CD" data-en="Request example">请求示例</button>
+      <button class="secondary-button" type="button" data-frame="01 03 04 12 34 AB CD 00 20" data-en="Response example">应答示例</button>
+      <button class="secondary-button" type="button" data-frame="01 83 02 C0 F1" data-en="Exception example">异常示例</button>
+    </div>
+  </form>
+  <p id="frameStatus" class="instrument-status" role="status"></p>
+  <dl id="frameFields" class="frame-fields" hidden></dl>
+  <div id="frameRegisters" hidden>
+    <table>
+      <caption data-en="Registers in response order">应答寄存器（报文顺序）</caption>
+      <thead><tr><th scope="col" data-en="Index">序号</th><th scope="col">HEX</th><th scope="col" data-en="Unsigned">无符号</th><th scope="col" data-en="Signed">有符号</th></tr></thead>
+      <tbody id="frameValues"></tbody>
+    </table>
+  </div>
+</section>

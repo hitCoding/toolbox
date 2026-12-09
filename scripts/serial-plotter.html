@@ -1,0 +1,17 @@
+<section class="instrument" aria-label="串口绘图控制台" data-en-aria-label="Serial plotting console">
+  <div class="instrument-actions">
+    <label><span data-en="Baud rate">波特率</span>
+      <select id="plotBaud"><option>9600</option><option>19200</option><option>38400</option><option>57600</option><option selected>115200</option><option>230400</option><option>460800</option><option>921600</option></select>
+    </label>
+    <button id="plotConnect" class="primary-button" type="button" data-en="Connect serial">连接串口</button>
+    <button id="plotDemo" class="secondary-button" type="button" data-en="Stop demo">停止演示</button>
+    <button id="plotPause" class="secondary-button" type="button" data-en="Pause chart">暂停图表</button>
+    <button id="plotClear" class="secondary-button" type="button" data-en="Clear">清空</button>
+    <button id="plotExport" class="secondary-button" type="button" data-en="Export CSV">导出 CSV</button>
+  </div>
+  <p id="plotStatus" class="instrument-status" role="status"></p>
+  <div class="plot-screen">
+    <canvas id="plotCanvas" role="img" aria-label="数值随时间变化的曲线" data-en-aria-label="Numeric readings over time"></canvas>
+  </div>
+  <ul id="plotLegend" class="plot-legend" aria-label="通道和最新值" data-en-aria-label="Channels and latest values"></ul>
+</section>

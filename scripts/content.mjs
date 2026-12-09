@@ -1,5 +1,41 @@
 export const pages = [
   {
+    slug: "serial-plotter",
+    tool: "serial-plotter",
+    title: ["串口波形绘图器", "Serial Plotter"],
+    description: [
+      "实时绘制 ESP32 等设备输出的数值，支持多通道、暂停和 CSV 导出。打开页面即可看演示。",
+      "Plot live numeric readings from devices such as an ESP32. Compare channels, pause the chart, and export CSV. A demo starts on page load."
+    ],
+    html: [
+      `<h2>串口输出格式</h2>
+       <p>选择与固件一致的波特率，连接串口。每次采样输出一行，例如 <code>temp:26.4,humidity:58</code>。也可以直接输出 <code>26.4 58</code>，网页会按列命名通道。请用换行结束每行。</p>
+       <p>支持最多 8 个通道。图表显示最近 300 行，CSV 导出当前保留的最多 10,000 行。暂停图表时仍继续采样。</p>
+       <p><a href="https://docs.arduino.cc/software/ide-v2/tutorials/ide-v2-serial-plotter/">Arduino 串口绘图参考</a> · <a href="https://developer.mozilla.org/en-US/docs/Web/API/SerialPort/readable">Web Serial 接收文档</a></p>`,
+      `<h2>Serial output format</h2>
+       <p>Match the firmware baud rate and connect the port. Send one sample per line, such as <code>temp:26.4,humidity:58</code>. Unlabeled values like <code>26.4 58</code> use channel names based on column order. End each sample with a newline.</p>
+       <p>The plotter supports up to 8 channels and displays the latest 300 lines. CSV exports the currently retained readings, up to 10,000 lines. Pausing the chart keeps capture running.</p>
+       <p><a href="https://docs.arduino.cc/software/ide-v2/tutorials/ide-v2-serial-plotter/">Arduino Serial Plotter reference</a> · <a href="https://developer.mozilla.org/en-US/docs/Web/API/SerialPort/readable">Web Serial documentation</a></p>`
+    ],
+    related: ["serial-console", "esp32-serial-logs"]
+  },
+  {
+    slug: "modbus-rtu-parser",
+    tool: "modbus-rtu-parser",
+    title: ["Modbus RTU 报文解析器", "Modbus RTU Frame Parser"],
+    description: [
+      "粘贴完整 HEX 报文，检查 CRC，并查看 03、04 读取请求、应答及异常帧的字段。",
+      "Paste a complete hex frame to check its CRC and decode function 03 or 04 read requests, responses, and exceptions."
+    ],
+    html: [
+      `<h2>使用方法</h2><p>输入一条完整 RTU 报文，包含末尾的两个 CRC 字节。应答中的寄存器按报文顺序显示。要对应实际地址，请结合请求帧的起始地址。</p>
+       <p><a href="https://www.modbus.org/modbus-specifications">Modbus 协议规范</a></p>`,
+      `<h2>How to use</h2><p>Enter one complete RTU frame, including its final two CRC bytes. Response registers are shown in wire order. Use the corresponding request’s starting address to identify the actual register addresses.</p>
+       <p><a href="https://www.modbus.org/modbus-specifications">Modbus protocol specifications</a></p>`
+    ],
+    related: ["modbus-crc16", "modbus-rtu-crc-byte-order"]
+  },
+  {
     slug: "serial-console",
     tool: "serial",
     title: ["网页串口调试工具", "Web Serial Console"],
@@ -15,7 +51,7 @@ export const pages = [
        <p>Open this page in a desktop browser with Web Serial support. Plug in your device, match the baud rate, data bits, and parity to its firmware, then select the serial port. ESP32 projects often use <code>115200</code> and <code>8N1</code>. Check your firmware settings.</p>
        <p>Switch between text and hex in the receive panel. For outgoing text, choose LF, CR, or CRLF. Use Export log to save the session.</p>`
     ],
-    related: ["esp32-serial-logs", "modbus-crc16"]
+    related: ["serial-plotter", "esp32-serial-logs", "modbus-crc16"]
   },
   {
     slug: "modbus-crc16",
@@ -31,7 +67,7 @@ export const pages = [
       `<h2>Example frame</h2><p>Enter <code>01 03 00 00 00 0A</code>. The CRC register reads <code>0xCDC5</code> and the wire order is <code>C5 CD</code>. The complete frame is <code>01 03 00 00 00 0A C5 CD</code>.</p>
        <p>Enter the device address, function code, and data. Remove the existing CRC bytes before recalculating. You can separate hex bytes with spaces.</p>`
     ],
-    related: ["modbus-rtu-crc-byte-order", "serial-console"]
+    related: ["modbus-rtu-parser", "modbus-rtu-crc-byte-order", "serial-console"]
   },
   {
     slug: "hex-to-base64",

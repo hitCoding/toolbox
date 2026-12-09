@@ -1,3 +1,5 @@
+import { crc16Modbus } from "./assets/modbus-crc.mjs";
+
 const $ = selector => document.querySelector(selector);
 const $$ = selector => [...document.querySelectorAll(selector)];
 const on = (selector, event, handler) => $(selector)?.addEventListener(event, handler);
@@ -53,14 +55,6 @@ function convertBase64() {
     $("#targetData").value = "";
     $("#sourceBytes").textContent = $("#targetBytes").textContent = byteLabel(0);
   }
-}
-function crc16Modbus(bytes) {
-  let crc = 0xffff;
-  for (const byte of bytes) {
-    crc ^= byte;
-    for (let bit = 0; bit < 8; bit++) crc = (crc & 1) ? (crc >>> 1) ^ 0xa001 : crc >>> 1;
-  }
-  return crc & 0xffff;
 }
 function readCrcInput(requireData = false) {
   try {

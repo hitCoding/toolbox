@@ -12,6 +12,8 @@ const categoryStyles = {
 };
 
 const defaultTools = [
+  { id: "serial-plotter", name: "串口波形绘图", nameEn: "Serial Plotter", url: "serial-plotter/", urlEn: "en/serial-plotter/", description: "实时绘制串口数值并导出 CSV，也可运行演示", descriptionEn: "Plot live serial data, try a demo, and export CSV.", category: "developer", internal: true },
+  { id: "modbus-rtu-parser", name: "Modbus RTU 报文解析", nameEn: "Modbus RTU Frame Parser", url: "modbus-rtu-parser/", urlEn: "en/modbus-rtu-parser/", description: "解析 03/04 请求、应答与异常帧，并核对 CRC", descriptionEn: "Decode 03/04 requests, responses, and exceptions, and check CRC.", category: "developer", internal: true },
   { id: "json-formatter", name: "JSON 格式化", nameEn: "JSON Formatter", url: "tools.html#json", description: "格式化、压缩和校验 JSON", descriptionEn: "Format, minify, and validate JSON.", category: "developer", internal: true },
   { id: "qr-code", name: "二维码生成", nameEn: "QR Code Generator", url: "tools.html#qr", description: "将文本或网址生成二维码并下载 PNG", descriptionEn: "Turn text or a URL into a downloadable QR code.", category: "utility", internal: true },
   { id: "image-compress", name: "图片压缩", nameEn: "Image Compressor", url: "tools.html#image", description: "调整画质和尺寸，导出 JPEG 或 WebP", descriptionEn: "Resize an image and export it as JPEG or WebP.", category: "design", internal: true },

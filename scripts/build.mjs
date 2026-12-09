@@ -12,6 +12,9 @@ const escape = value => value.replace(/[&<>"]/g, char => ({
 })[char]);
 const scripts = await Promise.all(["serial.html", "codec.html"].map(file => readFile(file, "utf8")));
 const [serial, codec] = scripts;
+const standaloneTools = new Map(await Promise.all(["serial-plotter", "modbus-rtu-parser"].map(async name =>
+  [name, await readFile(`scripts/${name}.html`, "utf8")]
+)));
 
 const tutorials = pages.filter(page => page.kind === "tutorial");
 const tutorialIndex = {
@@ -44,6 +47,7 @@ function localize(html, lang) {
 }
 
 function toolMarkup(page, lang) {
+  if (standaloneTools.has(page.tool)) return localize(standaloneTools.get(page.tool), lang);
   if (page.tool === "serial") {
     const body = serial.match(/<body[^>]*>([\s\S]*)<\/body>/)[1];
     return localize(body
@@ -67,7 +71,8 @@ function pageMarkup(page, lang, index) {
   const description = page.description[index];
   const url = origin + pathFor(page.slug, lang);
   const alternate = pathFor(page.slug, otherLang);
-  const tool = page.tool === "serial" ? "serial" : page.tool ? "codec" : "";
+  const standalone = standaloneTools.has(page.tool);
+  const tool = standalone || page.tool === "serial" ? page.tool : page.tool ? "codec" : "";
   const related = (page.related || []).map(slug => {
     const item = pages.find(entry => entry.slug === slug);
     return `<li><a href="${pathFor(slug, lang)}">${escape(item.title[index])}</a></li>`;
@@ -92,11 +97,11 @@ function pageMarkup(page, lang, index) {
     <meta property="og:url" content="${url}">
     <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
     <link rel="stylesheet" href="/styles.css?v=20261209-2">
-    ${tool ? `<link rel="stylesheet" href="/${tool}.css?v=20261209">` : ""}
+    ${tool ? `<link rel="stylesheet" href="/${standalone ? "instrument" : tool}.css?v=2">` : ""}
     <link rel="stylesheet" href="/search-pages.css?v=20261209-tutorials">
-    ${tool ? '<script src="https://unpkg.com/lucide@0.468.0/dist/umd/lucide.min.js" defer></script>' : ""}
+    ${tool && !standalone ? '<script src="https://unpkg.com/lucide@0.468.0/dist/umd/lucide.min.js" defer></script>' : ""}
     <script src="/i18n.js?v=${version}" defer></script>
-    ${tool ? `<script src="/${tool}.js?v=${version}" defer></script>` : ""}
+    ${tool ? `<script src="/${tool}.js?v=2" ${tool === "serial" ? "defer" : 'type="module"'}></script>` : ""}
   </head>
   <body class="search-page${tool === "serial" ? " serial-landing" : ""}">
     <header class="search-header">
