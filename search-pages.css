@@ -1,5 +1,8 @@
 .search-header { display: flex; align-items: center; justify-content: space-between; padding: 12px max(20px, calc((100vw - 1120px) / 2)); background: var(--surface); border-bottom: 1px solid var(--line); }
 .search-brand { color: var(--text); font-weight: 750; text-decoration: none; }
+.search-nav { display: flex; align-items: center; gap: 18px; }
+.search-nav a:not(.search-brand) { color: var(--accent-hover); font-size: 14px; text-underline-offset: 4px; }
+.search-nav a[aria-current] { font-weight: 700; }
 .search-header .language-switch { text-decoration: none; }
 .search-main { width: min(1120px, calc(100% - 32px)); margin: 24px auto 44px; }
 .search-intro { margin-bottom: 20px; }
@@ -15,6 +18,11 @@
 .search-content pre { padding: 8px 10px; overflow: auto; }
 .search-intro a, .search-content a, .search-related a, .search-footer a { color: var(--accent-hover); }
 .search-footer { width: min(1120px, calc(100% - 32px)); margin: 0 auto 24px; font-size: 13px; }
+.tutorial-list { display: grid; gap: 12px; max-width: 70ch; margin: 24px 0 0; padding: 0; list-style: none; }
+.tutorial-card { padding: clamp(16px, 4vw, 24px); background: var(--surface); border: 1px solid var(--line); border-radius: 8px; }
+.tutorial-card h2 { margin: 0; font-size: 19px; line-height: 1.4; }
+.tutorial-card a { color: var(--accent-hover); text-underline-offset: 4px; }
+.tutorial-card p { margin: 8px 0 0; color: var(--muted); line-height: 1.6; }
 .serial-landing .serial-header { border-radius: 8px 8px 0 0; justify-content: flex-end; }
 .serial-landing .connection-state { margin-left: 0; margin-right: auto; }
 .serial-landing .serial-workspace { height: clamp(430px, 65vh, 640px); border: 1px solid var(--line); }

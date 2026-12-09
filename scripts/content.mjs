@@ -51,6 +51,7 @@ export const pages = [
   },
   {
     slug: "esp32-serial-logs",
+    kind: "tutorial",
     title: ["ESP32 串口日志被拆成多段怎么办", "How to Fix Fragmented ESP32 Serial Logs"],
     description: [
       "区分 ESP32 串口日志分块、乱码和内容缺失，按现象排查浏览器接收合并间隔和波特率。",
@@ -76,6 +77,7 @@ export const pages = [
   },
   {
     slug: "modbus-rtu-crc-byte-order",
+    kind: "tutorial",
     title: ["Modbus RTU 的 CRC 为什么低字节先发", "Modbus RTU CRC Byte Order Explained"],
     description: [
       "用一条读取保持寄存器的报文说明 CRC 寄存器值、线路发送顺序和常见校验错误。",

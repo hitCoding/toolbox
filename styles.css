@@ -30,6 +30,7 @@ svg { width: 19px; height: 19px; stroke-width: 1.8; }
 .nav-list { display: flex; flex-direction: column; gap: 4px; }
 .nav-item { width: 100%; min-height: 42px; border: 0; border-radius: 6px; background: transparent; color: var(--sidebar-muted); display: grid; grid-template-columns: 24px 1fr auto; align-items: center; gap: 8px; padding: 0 11px; text-align: left; transition: 160ms ease; }
 .nav-item:hover { color: var(--sidebar-text); background: #2b2f36; }
+.nav-item[href] { text-decoration: none; }
 .nav-item.active { color: #fff; background: #343941; }
 .nav-item b { font-size: 11px; font-weight: 600; color: #b9bec7; }
 .nav-label { margin: 22px 11px 7px; color: #707783; font-size: 10px; text-transform: uppercase; }

@@ -13,6 +13,28 @@ const escape = value => value.replace(/[&<>"]/g, char => ({
 const scripts = await Promise.all(["serial.html", "codec.html"].map(file => readFile(file, "utf8")));
 const [serial, codec] = scripts;
 
+const tutorials = pages.filter(page => page.kind === "tutorial");
+const tutorialIndex = {
+  slug: "tutorials",
+  title: ["教程", "Tutorials"],
+  description: [
+    "串口调试、嵌入式开发与数据转换的实用教程。",
+    "Practical guides to serial debugging, embedded development, and data conversion."
+  ]
+};
+
+function tutorialList(lang, index) {
+  const items = tutorials.map(tutorial => `
+        <li>
+          <article class="tutorial-card">
+            <h2><a href="${pathFor(tutorial.slug, lang)}">${escape(tutorial.title[index])}</a></h2>
+            <p>${escape(tutorial.description[index])}</p>
+          </article>
+        </li>`).join("");
+  return `<ul class="tutorial-list">${items}
+      </ul>`;
+}
+
 function localize(html, lang) {
   if (lang !== "en") return html;
   // The source templates annotate leaf text and individual attributes.
@@ -51,7 +73,8 @@ function pageMarkup(page, lang, index) {
     return `<li><a href="${pathFor(slug, lang)}">${escape(item.title[index])}</a></li>`;
   }).join(" ");
   const article = page.tool ? "section" : "article";
-  const isGuide = !page.tool && page.slug !== "privacy";
+  const isGuide = page.kind === "tutorial";
+  const isTutorialIndex = page === tutorialIndex;
   return `<!doctype html>
 <html lang="${lang}" data-page-language="${lang}">
   <head>
@@ -70,14 +93,17 @@ function pageMarkup(page, lang, index) {
     <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
     <link rel="stylesheet" href="/styles.css?v=20261209-2">
     ${tool ? `<link rel="stylesheet" href="/${tool}.css?v=20261209">` : ""}
-    <link rel="stylesheet" href="/search-pages.css?v=${version}">
+    <link rel="stylesheet" href="/search-pages.css?v=20261209-tutorials">
     ${tool ? '<script src="https://unpkg.com/lucide@0.468.0/dist/umd/lucide.min.js" defer></script>' : ""}
     <script src="/i18n.js?v=${version}" defer></script>
     ${tool ? `<script src="/${tool}.js?v=${version}" defer></script>` : ""}
   </head>
   <body class="search-page${tool === "serial" ? " serial-landing" : ""}">
     <header class="search-header">
-      <a class="search-brand" href="/">Toolbox</a>
+      <nav class="search-nav" aria-label="${index ? "Site navigation" : "站点导航"}">
+        <a class="search-brand" href="/">Toolbox</a>
+        <a href="${pathFor("tutorials", lang)}"${isTutorialIndex ? ' aria-current="page"' : ""}>${tutorialIndex.title[index]}</a>
+      </nav>
       <a class="language-switch" data-language-switch href="${alternate}" hreflang="${otherLang}" aria-label="${index ? "Switch to Chinese" : "切换到英文"}">
         <span class="language-globe" aria-hidden="true"></span>
         <span class="language-options" aria-hidden="true"><span data-language="zh-CN" lang="zh-CN">中文</span><span data-language="en" lang="en">EN</span></span>
@@ -89,7 +115,7 @@ function pageMarkup(page, lang, index) {
         ${tool === "serial" ? `<p><a href="/serial.html">${index ? "Open full-screen console" : "打开全屏串口工具"}</a></p>` : ""}
       </div>
       ${toolMarkup(page, lang)}
-      <${article} class="search-content">${page.html[index]}</${article}>
+      ${isTutorialIndex ? tutorialList(lang, index) : `<${article} class="search-content">${page.html[index]}</${article}>`}
       ${isGuide ? '<!-- AdSense manual placement: below the guide text and away from tool controls. -->' : ""}
       ${related ? `<nav class="search-related" aria-label="${index ? "Related pages" : "相关页面"}"><h2>${index ? "Related pages" : "相关页面"}</h2><ul>${related}</ul></nav>` : ""}
     </main>
@@ -108,7 +134,7 @@ for (const file of files) {
 }
 
 const canonicalUrls = ["/", "/tools.html", "/codec.html"];
-for (const page of pages) {
+for (const page of [...pages, tutorialIndex]) {
   for (const [index, lang] of languages.entries()) {
     const path = pathFor(page.slug, lang);
     const folder = resolve(out, `.${path}`);
