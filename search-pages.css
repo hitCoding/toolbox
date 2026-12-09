@@ -1,0 +1,26 @@
+.search-header { display: flex; align-items: center; justify-content: space-between; padding: 12px max(20px, calc((100vw - 1120px) / 2)); background: var(--surface); border-bottom: 1px solid var(--line); }
+.search-brand { color: var(--text); font-weight: 750; text-decoration: none; }
+.search-header .language-switch { text-decoration: none; }
+.search-main { width: min(1120px, calc(100% - 32px)); margin: 24px auto 44px; }
+.search-intro { margin-bottom: 20px; }
+.search-intro h1 { margin: 0; font-size: clamp(24px, 4vw, 34px); }
+.search-intro p { color: var(--muted); margin: 10px 0 0; line-height: 1.6; }
+.search-content, .search-related { max-width: 70ch; margin: 24px 0; padding: clamp(16px, 4vw, 28px); background: var(--surface); border: 1px solid var(--line); border-radius: 8px; line-height: 1.7; }
+.search-content h2, .search-related h2 { font-size: 19px; margin: 0 0 8px; }
+.search-content h2:not(:first-child) { margin-top: 20px; }
+.search-content p { margin: 8px 0; }
+.search-content p:last-child, .search-related ul { margin-bottom: 0; }
+.search-content ol, .search-related ul { padding-left: 24px; }
+.search-content code, .search-content pre { color: var(--accent-hover); background: var(--surface-muted); border-radius: 4px; padding: 2px 4px; overflow-wrap: anywhere; }
+.search-content pre { padding: 8px 10px; overflow: auto; }
+.search-intro a, .search-content a, .search-related a, .search-footer a { color: var(--accent-hover); }
+.search-footer { width: min(1120px, calc(100% - 32px)); margin: 0 auto 24px; font-size: 13px; }
+.serial-landing .serial-header { border-radius: 8px 8px 0 0; justify-content: flex-end; }
+.serial-landing .connection-state { margin-left: 0; margin-right: auto; }
+.serial-landing .serial-workspace { height: clamp(430px, 65vh, 640px); border: 1px solid var(--line); }
+.serial-landing .unsupported { position: static; inset: auto; padding: 20px; margin-top: 12px; border-radius: 8px; }
+@media (max-width: 720px) {
+  .serial-landing .serial-header { position: static; }
+  .serial-landing .serial-workspace { height: auto; min-height: 0; }
+  .serial-landing .terminal-panel { height: 390px; min-height: 0; }
+}

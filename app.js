@@ -16,7 +16,9 @@ const defaultTools = [
   { id: "qr-code", name: "二维码生成", nameEn: "QR Code Generator", url: "tools.html#qr", description: "将文本或网址生成二维码并下载 PNG", descriptionEn: "Turn text or a URL into a downloadable QR code.", category: "utility", internal: true },
   { id: "image-compress", name: "图片压缩", nameEn: "Image Compressor", url: "tools.html#image", description: "调整画质和尺寸，导出 JPEG 或 WebP", descriptionEn: "Resize an image and export it as JPEG or WebP.", category: "design", internal: true },
   { id: "pdf-pages", name: "PDF 合并与拆分", nameEn: "Merge & Split PDF", url: "tools.html#pdf", description: "按顺序合并 PDF，或提取指定页面", descriptionEn: "Merge PDFs in order or extract selected pages.", category: "office", internal: true },
-  { id: "serial", name: "串口调试", url: "serial.html", description: "在浏览器中连接串口设备并收发数据", nameEn: "Serial Console", descriptionEn: "Connect to a serial device and send or receive data in your browser.", category: "developer", internal: true },
+  { id: "serial", name: "串口调试", url: "serial-console/", urlEn: "en/serial-console/", description: "在浏览器中连接串口设备并收发数据", nameEn: "Serial Console", descriptionEn: "Connect to a serial device and send or receive data in your browser.", category: "developer", internal: true },
+  { id: "modbus-crc16", name: "Modbus CRC16 计算", nameEn: "Modbus CRC16 Calculator", url: "modbus-crc16/", urlEn: "en/modbus-crc16/", description: "计算 Modbus RTU 校验值和完整 HEX 报文", descriptionEn: "Calculate the Modbus RTU checksum and build a complete hex frame.", category: "developer", internal: true },
+  { id: "hex-to-base64", name: "HEX 转 Base64", nameEn: "Hex to Base64", url: "hex-to-base64/", urlEn: "en/hex-to-base64/", description: "在十六进制字节、Base64 与 UTF-8 之间转换", descriptionEn: "Convert between hexadecimal bytes, Base64, and UTF-8.", category: "developer", internal: true },
   { id: "codec", name: "数据转换", url: "codec.html", description: "Base64、HEX、Modbus CRC16 与时间戳转换", nameEn: "Data Converter", descriptionEn: "Convert Base64, hex, and timestamps, or calculate Modbus CRC16.", category: "utility", internal: true },
   { id: "chatgpt", name: "ChatGPT", url: "https://chatgpt.com", description: "写作、分析、编程与创意工作的 AI 助手", descriptionEn: "AI assistant for writing, analysis, programming, and creative work.", category: "ai" },
   { id: "claude", name: "Claude", url: "https://claude.ai", description: "长文档阅读、推理和内容协作", descriptionEn: "AI assistant for long documents, reasoning, and writing.", category: "ai" },
@@ -60,7 +62,7 @@ function escapeHtml(value) {
   return String(value).replace(/[&<>"']/g, char => entities[char]);
 }
 function toolHref(tool) {
-  if (tool.internal) return tool.url;
+  if (tool.internal) return t(tool.url, tool.urlEn || tool.url);
   try {
     const url = new URL(tool.url);
     if (url.protocol === "https:" || url.protocol === "http:") return url.href;

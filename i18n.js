@@ -8,12 +8,14 @@ window.toolboxLocale = (() => {
   const textNodes = [...document.querySelectorAll("[data-en]")].map(element => ({
     element, zh: element.textContent, en: element.dataset.en
   }));
-  const attributes = ["aria-label", "placeholder", "title", "content"].flatMap(attribute =>
+  const attributes = ["aria-label", "placeholder", "title", "content", "href"].flatMap(attribute =>
     [...document.querySelectorAll(`[data-en-${attribute}]`)].map(element => ({
       element, attribute, zh: element.getAttribute(attribute), en: element.getAttribute(`data-en-${attribute}`)
     }))
   );
   const switches = document.querySelectorAll("[data-language-switch]");
+  const pageLanguage = document.documentElement.dataset.pageLanguage;
+  if (pageLanguage) language = pageLanguage;
   const t = (zh, en) => language === "en" ? en : zh;
 
   function applyLanguage() {
@@ -28,6 +30,12 @@ window.toolboxLocale = (() => {
   }
 
   for (const button of switches) {
+    if (button instanceof HTMLAnchorElement) {
+      button.addEventListener("click", () => {
+        try { localStorage.setItem(key, t("en", "zh-CN")); } catch {}
+      });
+      continue;
+    }
     button.addEventListener("click", () => {
       language = t("en", "zh-CN");
       try { localStorage.setItem(key, language); } catch {}

@@ -1,0 +1,121 @@
+export const pages = [
+  {
+    slug: "serial-console",
+    tool: "serial",
+    title: ["网页串口调试工具", "Web Serial Console"],
+    description: [
+      "在浏览器连接 ESP32、STM32 或 USB 串口设备，收发文本和 HEX，设置接收合并间隔并导出日志。",
+      "Connect to an ESP32, STM32, or USB serial device in your browser. Send text or hex, group incoming data, and export logs."
+    ],
+    html: [
+      `<h2>连接串口设备</h2>
+       <p>在支持 Web Serial 的桌面浏览器中打开页面。把设备接到电脑，按固件配置选择波特率、数据位和校验方式，再点「选择串口」。ESP32 常用 <code>115200</code> 和 <code>8N1</code>，以你的固件设置为准。</p>
+       <p>接收区可切换文本和 HEX。文本发送可选择 LF、CR 或 CRLF。需要留存时，点击接收区的「导出日志」。</p>`,
+      `<h2>Connect a serial device</h2>
+       <p>Open this page in a desktop browser with Web Serial support. Plug in your device, match the baud rate, data bits, and parity to its firmware, then select the serial port. ESP32 projects often use <code>115200</code> and <code>8N1</code>. Check your firmware settings.</p>
+       <p>Switch between text and hex in the receive panel. For outgoing text, choose LF, CR, or CRLF. Use Export log to save the session.</p>`
+    ],
+    related: ["esp32-serial-logs", "modbus-crc16"]
+  },
+  {
+    slug: "modbus-crc16",
+    tool: "crc",
+    title: ["Modbus CRC16 在线计算器", "Modbus CRC16 Calculator"],
+    description: [
+      "输入 Modbus RTU 报文的 HEX 字节，计算 CRC16，查看低字节在前的发送顺序并复制完整报文。",
+      "Calculate CRC-16/MODBUS for hex bytes, see the low-byte-first wire order, and copy the complete RTU frame."
+    ],
+    html: [
+      `<h2>示例报文</h2><p>输入 <code>01 03 00 00 00 0A</code>。CRC 寄存器值为 <code>0xCDC5</code>，发送顺序为 <code>C5 CD</code>。完整报文是 <code>01 03 00 00 00 0A C5 CD</code>。</p>
+       <p>计算时输入设备地址、功能码和数据。已有的两个 CRC 字节应先去掉。十六进制输入可以用空格分隔。</p>`,
+      `<h2>Example frame</h2><p>Enter <code>01 03 00 00 00 0A</code>. The CRC register reads <code>0xCDC5</code> and the wire order is <code>C5 CD</code>. The complete frame is <code>01 03 00 00 00 0A C5 CD</code>.</p>
+       <p>Enter the device address, function code, and data. Remove the existing CRC bytes before recalculating. You can separate hex bytes with spaces.</p>`
+    ],
+    related: ["modbus-rtu-crc-byte-order", "serial-console"]
+  },
+  {
+    slug: "hex-to-base64",
+    tool: "base64",
+    title: ["HEX 转 Base64 在线工具", "Hex to Base64 Converter"],
+    description: [
+      "将十六进制字节转换成 Base64，支持反向解码和 UTF-8。适用于串口报文、二进制数据和接口调试。",
+      "Convert hexadecimal bytes to Base64 or decode Base64 to hex. Includes UTF-8 text support and byte counts."
+    ],
+    html: [
+      `<h2>按字节转换</h2><p>输入 <code>01 02 FF</code> 会得到 <code>AQL/</code>。每两个十六进制字符代表一个字节。也可以输入 <code>0x01, 0x02, 0xFF</code>。</p>
+       <p>点「交换格式」可把转换结果作为反向转换的输入。输入普通文字时，请选择「文本 UTF-8」。</p>`,
+      `<h2>Convert raw bytes</h2><p>Enter <code>01 02 FF</code> to get <code>AQL/</code>. Each pair of hex digits represents one byte. Input such as <code>0x01, 0x02, 0xFF</code> works as well.</p>
+       <p>Use Swap formats to feed the current result into the reverse conversion. For plain text, choose UTF-8 text as the input format.</p>`
+    ],
+    related: ["modbus-crc16", "serial-console"]
+  },
+  {
+    slug: "esp32-serial-logs",
+    title: ["ESP32 串口日志被拆成多段怎么办", "How to Fix Fragmented ESP32 Serial Logs"],
+    description: [
+      "区分 ESP32 串口日志分块、乱码和内容缺失，按现象排查浏览器接收合并间隔和波特率。",
+      "Tell fragmented ESP32 serial logs apart from garbled or missing data, and adjust the browser console’s receive interval."
+    ],
+    html: [
+      `<h2>先看拆开的片段能否拼回原文</h2>
+       <p>如果相邻记录看起来像 <code>[BOOT] Wi</code> 和 <code>Fi ready</code>，拼起来还是完整的 <code>[BOOT] WiFi ready</code>，通常是浏览器把连续字节分成了几次读取。一次读取的边界可以落在单词或换行中间。</p>
+       <h2>从 20 ms 开始调接收合并间隔</h2>
+       <ol><li>连接设备，在文本模式观察一段重复输出。</li><li>从默认的 <code>20 ms</code> 开始。分段仍多时试 <code>50 ms</code>，再视情况试 <code>100 ms</code>。</li><li>想观察每次读取的分块时选 <code>0 ms</code>。做二进制排查时切到 HEX。时间间隔用于合并显示。</li></ol>
+       <h2>乱码和缺字分开查</h2>
+       <p>字符大量变形时，先核对固件与工具的波特率、数据位、停止位和校验位。若片段拼起来仍缺字，先关闭其他占用同一端口的终端，再用固定长度的重复输出对照 HEX 和接收字节计数。</p>
+       <p><a href="https://developer.mozilla.org/en-US/docs/Web/API/Web_Serial_API">Web Serial API 文档</a></p>`,
+      `<h2>Check whether adjacent chunks reconstruct the log</h2>
+       <p>If two rows read <code>[BOOT] Wi</code> and <code>Fi ready</code>, together they still form <code>[BOOT] WiFi ready</code>. The browser can deliver a byte stream in chunks whose boundaries fall inside words or line endings.</p>
+       <h2>Start with a 20 ms receive merge interval</h2>
+       <ol><li>Connect the board and watch a repeatable message in text mode.</li><li>Start at the default <code>20 ms</code>. If the display still splits the message, try <code>50 ms</code> and then <code>100 ms</code> if needed.</li><li>Choose <code>0 ms</code> to see individual reads and switch to hex for binary debugging. The interval only groups the display.</li></ol>
+       <h2>Check garbled and missing bytes separately</h2>
+       <p>If many characters are garbled, match the baud rate, data bits, stop bits, and parity to the firmware. If bytes are missing after reassembly, close competing serial terminals and compare repeated, fixed-length output against the hex display and received-byte count.</p>
+       <p><a href="https://developer.mozilla.org/en-US/docs/Web/API/Web_Serial_API">Web Serial API documentation</a></p>`
+    ],
+    related: ["serial-console", "hex-to-base64"]
+  },
+  {
+    slug: "modbus-rtu-crc-byte-order",
+    title: ["Modbus RTU 的 CRC 为什么低字节先发", "Modbus RTU CRC Byte Order Explained"],
+    description: [
+      "用一条读取保持寄存器的报文说明 CRC 寄存器值、线路发送顺序和常见校验错误。",
+      "Use a read-holding-registers frame to understand the CRC register value, wire order, and common checksum errors."
+    ],
+    html: [
+      `<h2>同一个 CRC 有两种写法</h2>
+       <p>对 <code>01 03 00 00 00 0A</code> 计算 CRC-16/MODBUS，寄存器值是 <code>0xCDC5</code>。Modbus RTU 规定 CRC 字段先发低字节，因此线路末尾是 <code>C5 CD</code>。</p>
+       <pre>01 03 00 00 00 0A C5 CD</pre>
+       <h2>排查 CRC 校验失败</h2>
+       <ol><li>把从站地址、功能码和数据放入计算器。已收到的 CRC 不参与这次重算。</li><li>使用 CRC-16/MODBUS，初始值 <code>0xFFFF</code>，按低位右移实现时使用 <code>0xA001</code>。</li><li>比对报文最后两个字节。串口工具请选择 HEX 发送，文本模式会把输入当成字符发送。</li></ol>
+       <p><a href="https://www.modbus.org/docs/Modbus_over_serial_line_V1.pdf#page=14">Modbus 串行线路规范</a></p>`,
+      `<h2>One CRC, two representations</h2>
+       <p>CRC-16/MODBUS gives a register value of <code>0xCDC5</code> for <code>01 03 00 00 00 0A</code>. Modbus RTU sends the low byte of the CRC first, so the final bytes on the wire are <code>C5 CD</code>.</p>
+       <pre>01 03 00 00 00 0A C5 CD</pre>
+       <h2>Diagnose a checksum mismatch</h2>
+       <ol><li>Enter the device address, function code, and data into the calculator. Leave the received CRC out of this calculation.</li><li>Use CRC-16/MODBUS with init <code>0xFFFF</code> and <code>0xA001</code> for the reflected, right-shifting implementation.</li><li>Compare the final two bytes. To send this frame from a serial console, choose hex mode so the console sends bytes instead of text characters.</li></ol>
+       <p><a href="https://www.modbus.org/docs/Modbus_over_serial_line_V1.pdf#page=14">Modbus serial line specification</a></p>`
+    ],
+    related: ["modbus-crc16", "serial-console"]
+  },
+  {
+    slug: "privacy",
+    title: ["隐私说明", "Privacy"],
+    description: ["了解 Toolbox 如何在浏览器内处理数据及保存偏好。", "Learn how Toolbox handles data and stores preferences in your browser."],
+    html: [
+      `<h2>工具数据和串口权限</h2>
+       <p>工具的输入、选择的文件和串口数据在浏览器内处理。网站代码不会将这些内容上传。串口访问需要你在浏览器弹窗内授权，使用后可断开串口或在浏览器的站点设置中撤销权限。</p>
+       <h2>浏览器存储</h2>
+       <p>语言、收藏、最近访问、自定义工具、访问计数和串口接收间隔保存在浏览器。这些设置可以通过清除本站的网站数据移除。工具主动导出的文件保存到你指定的位置。</p>
+       <h2>页面请求</h2>
+       <p>本站由 GitHub Pages 托管。部分工具页从 UNPKG 加载图标脚本，正常的资源请求可能向这些服务提供 IP 地址等网络信息。点击第三方链接后，适用相应服务的隐私政策。</p>
+       <p><a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">GitHub 隐私声明</a> · <a href="https://github.com/hitCoding/toolbox/issues">联系项目维护者</a></p>`,
+      `<h2>Tool data and serial access</h2>
+       <p>Tool inputs, selected files, and serial data are processed in your browser. The site code does not upload them. Serial access requires permission in the browser. You can disconnect or revoke access in your browser’s site settings.</p>
+       <h2>Browser storage</h2>
+       <p>Language, favorites, recent visits, custom tools, visit counts, and the receive merge interval are stored in your browser. Clear the site’s browser data to remove them. Exports are saved where you choose.</p>
+       <h2>Page requests</h2>
+       <p>GitHub Pages hosts this site. Some pages load icons from UNPKG. Ordinary resource requests can provide those services with network information such as an IP address. External links are subject to their own services’ privacy policies.</p>
+       <p><a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">GitHub privacy statement</a> · <a href="https://github.com/hitCoding/toolbox/issues">Contact the maintainers</a></p>`
+    ]
+  }
+];
