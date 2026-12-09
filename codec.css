@@ -4,7 +4,7 @@
 .codec-brand .brand-mark { width: 34px; height: 34px; }
 .codec-header > span { width: 1px; height: 23px; margin-left: 4px; background: #dfe2e7; }
 .codec-header h1 { margin: 0; font-size: 15px; }
-.codec-header > .icon-button { margin-left: auto; }
+.codec-header > .icon-button { margin-left: auto; flex: 0 0 38px; }
 .codec-main { width: min(1180px, calc(100% - 40px)); margin: 28px auto 60px; }
 .codec-tabs { display: flex; gap: 4px; margin-bottom: 18px; border-bottom: 1px solid #d5d8de; }
 .codec-tabs button { height: 45px; display: flex; align-items: center; gap: 8px; padding: 0 18px; border: 0; border-bottom: 2px solid transparent; color: #747983; background: transparent; font-size: 12px; }

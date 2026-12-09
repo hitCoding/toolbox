@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="在浏览器内处理 JSON、二维码、图片和 PDF。" data-en-content="Process JSON, QR codes, images, and PDFs in your browser." />
+    <title data-en="Online Tools · Toolbox">在线工具 · Toolbox</title>
+    <link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="styles.css?v=20261209" />
+    <link rel="stylesheet" href="tools.css?v=20261209" />
+    <script src="i18n.js?v=20261209" defer></script>
+    <script src="tools.js?v=20261209" type="module"></script>
+  </head>
+  <body>
+    <header class="lab-header">
+      <a href="index.html" aria-label="返回 Toolbox 首页" data-en-aria-label="Back to Toolbox home">Toolbox</a>
+      <button type="button" class="language-switch" data-language-switch aria-label="切换到英文">EN</button>
+    </header>
+    <main class="lab-main">
+      <h1 data-en="Online Tools">在线工具</h1>
+      <p class="lab-intro" data-en="Your text and files stay in this browser.">文本和文件都在当前浏览器内处理。</p>
+      <nav class="lab-nav" aria-label="在线工具" data-en-aria-label="Online tools">
+        <a href="#json" data-en="JSON Formatter">JSON 格式化</a>
+        <a href="#qr" data-en="QR Code">二维码生成</a>
+        <a href="#image" data-en="Image Compressor">图片压缩</a>
+        <a href="#pdf" data-en="Merge &amp; Split PDF">PDF 合并与拆分</a>
+      </nav>
+
+      <section class="lab-card" data-tool="json">
+        <h2 data-en="JSON Formatter">JSON 格式化</h2>
+        <div class="lab-editors">
+          <label><span data-en="Input JSON">输入 JSON</span><textarea id="jsonInput" rows="12" spellcheck="false" placeholder='{"name":"Toolbox"}'></textarea></label>
+          <label><span data-en="Result">处理结果</span><textarea id="jsonOutput" rows="12" readonly spellcheck="false"></textarea></label>
+        </div>
+        <div class="lab-actions">
+          <button class="primary-button" type="button" id="jsonFormat" data-en="Format">格式化</button>
+          <button class="secondary-button" type="button" id="jsonMinify" data-en="Minify">压缩</button>
+          <button class="secondary-button" type="button" id="jsonValidate" data-en="Validate">校验</button>
+          <button class="secondary-button" type="button" id="jsonCopy" disabled data-en="Copy result">复制结果</button>
+        </div>
+        <p class="lab-status" id="jsonStatus" role="status"></p>
+      </section>
+
+      <section class="lab-card" data-tool="qr" hidden>
+        <h2 data-en="QR Code Generator">二维码生成</h2>
+        <form id="qrForm">
+          <label><span data-en="Text or URL">文本或网址</span><textarea id="qrInput" rows="4" required placeholder="https://example.com"></textarea></label>
+          <div class="lab-actions"><button class="primary-button" data-en="Generate QR code">生成二维码</button>
+            <button class="secondary-button" type="button" id="qrDownload" hidden data-en="Download PNG">下载 PNG</button></div>
+        </form>
+        <canvas id="qrCanvas" role="img" aria-label="生成的二维码" data-en-aria-label="Generated QR code" hidden></canvas>
+        <p class="lab-status" id="qrStatus" role="status"></p>
+      </section>
+
+      <section class="lab-card" data-tool="image" hidden>
+        <h2 data-en="Image Compressor">图片压缩</h2>
+        <form id="imageForm">
+          <label><span data-en="Image (JPEG, PNG, or WebP)">图片（JPEG、PNG 或 WebP）</span><input id="imageFile" type="file" accept="image/jpeg,image/png,image/webp" required /></label>
+          <div class="lab-fields">
+            <label><span data-en="Format">输出格式</span><select id="imageType"><option value="image/webp">WebP</option><option value="image/jpeg">JPEG</option></select></label>
+            <label><span data-en="Quality (%)">画质（%）</span><input id="imageQuality" type="number" min="1" max="100" value="80" required /></label>
+            <label><span data-en="Max width (px, 0 = original)">最大宽度（px，0 保留原宽）</span><input id="imageWidth" type="number" min="0" value="0" required /></label>
+          </div>
+          <div class="lab-actions"><button class="primary-button" data-en="Compress image">压缩图片</button></div>
+        </form>
+        <p class="lab-status" id="imageStatus" role="status"></p>
+        <a id="imageDownload" download hidden data-en="Download image">下载图片</a>
+      </section>
+
+      <section class="lab-card" data-tool="pdf" hidden>
+        <h2 data-en="Merge &amp; Split PDF">PDF 合并与拆分</h2>
+        <form id="pdfForm">
+          <div class="lab-fields">
+            <label><span data-en="Action">操作</span><select id="pdfMode"><option value="merge" data-en="Merge PDFs">合并文件</option><option value="extract" data-en="Extract pages">提取页面</option></select></label>
+            <label><span data-en="PDF files">PDF 文件</span><input id="pdfFiles" type="file" accept=".pdf,application/pdf" multiple required /></label>
+          </div>
+          <p id="pdfOrder" class="lab-note" data-en="Files are merged in the order shown below.">文件按下方列表顺序合并。</p>
+          <ol id="pdfList" class="lab-file-list" hidden></ol>
+          <label id="pdfRangeLabel" hidden><span data-en="Pages (e.g. 1, 3–5)">页码（例如 1, 3-5）</span><input id="pdfRange" placeholder="1, 3-5" /></label>
+          <div class="lab-actions"><button class="primary-button" data-en="Create PDF">生成 PDF</button></div>
+        </form>
+        <p class="lab-status" id="pdfStatus" role="status"></p>
+        <a id="pdfDownload" download hidden data-en="Download PDF">下载 PDF</a>
+      </section>
+    </main>
+  </body>
+</html>

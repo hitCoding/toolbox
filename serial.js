@@ -1,3 +1,4 @@
+const { t } = toolboxLocale;
 const elements = Object.fromEntries([
   "connectButton", "disconnectButton", "connectionState", "baudRate", "dataBits", "stopBits", "parity", "flowControl",
   "dtr", "rts", "receiveTimeout", "rxBytes", "txBytes", "receiveMode", "timestamp", "autoScroll", "exportLog", "clearLog", "terminalOutput",
@@ -25,11 +26,13 @@ function formatBytes(bytes) { return bytes < 1024 ? `${bytes} B` : `${(bytes / 1
 function now() { return new Intl.DateTimeFormat("zh-CN", { hour: "2-digit", minute: "2-digit", second: "2-digit", fractionalSecondDigits: 3, hour12: false }).format(new Date()); }
 function hex(bytes) { return [...bytes].map(byte => byte.toString(16).padStart(2, "0").toUpperCase()).join(" "); }
 
-function appendLine(type, content) {
+function appendLine(type, content, english = content) {
   const line = document.createElement("div");
   if (type === "system" || type === "error") {
     line.className = type === "error" ? "error-line" : "system-line";
-    line.textContent = content;
+    line.dataset.zhLog = content;
+    line.dataset.enLog = english;
+    line.textContent = t(content, english);
   } else {
     line.className = "terminal-line";
     if (elements.timestamp.checked) { const time = document.createElement("span"); time.className = "terminal-time"; time.textContent = now(); line.append(time); }
@@ -69,9 +72,14 @@ function queueReceived(value) {
   else receiveFlushTimer = setTimeout(flushReceiveBuffer, timeout);
 }
 
+function renderConnectionStatus() {
+  const connected = elements.connectionState.classList.contains("connected");
+  elements.connectionState.querySelector("b").textContent = connected ? t("已连接", "Connected") : t("未连接", "Disconnected");
+}
+
 function setConnected(connected) {
   elements.connectionState.classList.toggle("connected", connected);
-  elements.connectionState.querySelector("b").textContent = connected ? "已连接" : "未连接";
+  renderConnectionStatus();
   elements.connectButton.disabled = connected;
   elements.disconnectButton.disabled = !connected;
   elements.sendInput.disabled = !connected;
@@ -85,9 +93,12 @@ async function connect() {
     decoder = new TextDecoder();
     port = await navigator.serial.requestPort();
     await port.open({ baudRate: Number(elements.baudRate.value), dataBits: Number(elements.dataBits.value), stopBits: Number(elements.stopBits.value), parity: elements.parity.value, flowControl: elements.flowControl.value });
-    await updateSignals(); setConnected(true); appendLine("system", `串口已连接 · ${elements.baudRate.value} baud`); keepReading = true; readLoop();
+    await updateSignals(); setConnected(true);
+    const baud = elements.baudRate.value;
+    appendLine("system", `串口已连接 · ${baud} baud`, `Serial connected · ${baud} baud`);
+    keepReading = true; readLoop();
   } catch (error) {
-    if (error.name !== "NotFoundError") appendLine("error", `连接失败：${error.message}`);
+    if (error.name !== "NotFoundError") appendLine("error", `连接失败：${error.message}`, `Connection failed: ${error.message}`);
   }
 }
 
@@ -100,7 +111,7 @@ async function readLoop() {
         if (done) break;
         if (value) { rxCount += value.byteLength; elements.rxBytes.textContent = formatBytes(rxCount); queueReceived(value); }
       }
-    } catch (error) { if (keepReading) appendLine("error", `读取失败：${error.message}`); }
+    } catch (error) { if (keepReading) appendLine("error", `读取失败：${error.message}`, `Read failed: ${error.message}`); }
     finally { reader.releaseLock(); reader = null; }
   }
 }
@@ -111,18 +122,18 @@ async function disconnect() {
   if (port) { try { await port.close(); } catch {} }
   if (receiveMode === "text") receiveTextBuffer += decoder.decode();
   flushReceiveBuffer();
-  port = null; setConnected(false); appendLine("system", "串口已断开");
+  port = null; setConnected(false); appendLine("system", "串口已断开", "Serial disconnected");
 }
 
 async function updateSignals() {
   if (!port) return;
   try { await port.setSignals({ dataTerminalReady: elements.dtr.checked, requestToSend: elements.rts.checked }); }
-  catch (error) { toast(`控制信号设置失败：${error.message}`); }
+  catch (error) { toast(t(`控制信号设置失败：${error.message}`, `Could not set control signals: ${error.message}`)); }
 }
 
 function parseHex(value) {
   const clean = value.replace(/0x/gi, "").replace(/[\s,]+/g, "").trim();
-  if (!clean || clean.length % 2 || /[^0-9a-f]/i.test(clean)) throw new Error("HEX 数据必须由完整的十六进制字节组成");
+  if (!clean || clean.length % 2 || /[^0-9a-f]/i.test(clean)) return null;
   return new Uint8Array(clean.match(/.{2}/g).map(byte => parseInt(byte, 16)));
 }
 
@@ -136,10 +147,14 @@ async function send(event) {
       const endings = { none: "", lf: "\n", cr: "\r", crlf: "\r\n" };
       data = new TextEncoder().encode(elements.sendInput.value + endings[elements.lineEnding.value]);
     }
+    if (!data) {
+      appendLine("error", "HEX 数据必须由完整的十六进制字节组成", "Hex input must contain complete hexadecimal bytes");
+      return;
+    }
     const writer = port.writable.getWriter();
     try { await writer.write(data); } finally { writer.releaseLock(); }
     txCount += data.byteLength; elements.txBytes.textContent = formatBytes(txCount); appendLine("tx", sendMode === "hex" ? hex(data) : elements.sendInput.value); elements.sendInput.value = "";
-  } catch (error) { appendLine("error", `发送失败：${error.message}`); }
+  } catch (error) { appendLine("error", `发送失败：${error.message}`, `Send failed: ${error.message}`); }
 }
 
 function bindSegmented(container, callback) {
@@ -165,7 +180,7 @@ elements.receiveTimeout.addEventListener("change", () => {
     else receiveFlushTimer = setTimeout(flushReceiveBuffer, timeout);
   }
 });
-elements.clearLog.addEventListener("click", () => { resetReceiveBuffer(); elements.terminalOutput.innerHTML = ""; appendLine("system", "日志已清空"); });
+elements.clearLog.addEventListener("click", () => { resetReceiveBuffer(); elements.terminalOutput.innerHTML = ""; appendLine("system", "日志已清空", "Log cleared"); });
 elements.exportLog.addEventListener("click", () => {
   const blob = new Blob([elements.terminalOutput.innerText], { type: "text/plain;charset=utf-8" });
   const link = document.createElement("a"); link.href = URL.createObjectURL(blob); link.download = `serial-${new Date().toISOString().replace(/[:.]/g, "-")}.log`; link.click(); URL.revokeObjectURL(link.href);
@@ -173,4 +188,12 @@ elements.exportLog.addEventListener("click", () => {
 window.addEventListener("beforeunload", () => { if (port) disconnect(); });
 if ("serial" in navigator) navigator.serial.addEventListener("disconnect", event => { if (event.target === port) disconnect(); });
 else elements.unsupported.hidden = false;
+renderConnectionStatus();
 window.addEventListener("load", refreshIcons);
+document.addEventListener("toolbox-language-change", () => {
+  renderConnectionStatus();
+  elements.serialToast.classList.remove("visible");
+  for (const line of elements.terminalOutput.querySelectorAll("[data-en-log]")) {
+    line.textContent = t(line.dataset.zhLog, line.dataset.enLog);
+  }
+});
