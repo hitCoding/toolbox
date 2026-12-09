@@ -21,9 +21,9 @@ window.toolboxLocale = (() => {
     for (const { element, zh, en } of textNodes) element.textContent = t(zh, en);
     for (const { element, attribute, zh, en } of attributes) element.setAttribute(attribute, t(zh, en));
     for (const button of switches) {
-      button.textContent = t("EN", "中文");
-      button.setAttribute("aria-label", t("切换到英文", "Switch to Chinese"));
-      button.lang = t("en", "zh-CN");
+      const label = t("切换到英文", "Switch to Chinese");
+      button.setAttribute("aria-label", label);
+      button.title = label;
     }
   }
 

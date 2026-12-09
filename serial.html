@@ -6,10 +6,10 @@
     <meta name="theme-color" content="#202329" />
     <title data-en="Serial Console · Toolbox">串口调试 · Toolbox</title>
     <link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
-    <link rel="stylesheet" href="styles.css?v=20261209" />
+    <link rel="stylesheet" href="styles.css?v=20261209-2" />
     <link rel="stylesheet" href="serial.css?v=20261209" />
     <script src="https://unpkg.com/lucide@0.468.0/dist/umd/lucide.min.js" defer></script>
-    <script src="i18n.js?v=20261209" defer></script>
+    <script src="i18n.js?v=20261209-2" defer></script>
     <script src="serial.js?v=20261209" defer></script>
   </head>
   <body class="serial-body">
@@ -20,7 +20,10 @@
       <div class="connection-state" id="connectionState"><span></span><b>未连接</b></div>
       <button class="secondary-button" id="disconnectButton" disabled aria-label="断开" data-en-aria-label="Disconnect"><i data-lucide="unplug"></i><span data-en="Disconnect">断开</span></button>
       <button class="primary-button" id="connectButton" aria-label="选择串口" data-en-aria-label="Select port"><i data-lucide="usb"></i><span data-en="Select port">选择串口</span></button>
-      <button type="button" class="language-switch" data-language-switch aria-label="切换到英文">EN</button>
+      <button type="button" class="language-switch" data-language-switch aria-label="切换到英文" title="切换到英文">
+        <span class="language-globe" aria-hidden="true"></span>
+        <span class="language-options" aria-hidden="true"><span data-language="zh-CN" lang="zh-CN">中文</span><span data-language="en" lang="en">EN</span></span>
+      </button>
     </header>
 
     <main class="serial-workspace">
