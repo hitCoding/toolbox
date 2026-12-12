@@ -1,3 +1,8 @@
+function guideFigure(image, width, height, language, caption) {
+  const src = `/assets/guides/${image}.jpg`;
+  return `<figure><a href="${src}"><img src="${src}" width="${width}" height="${height}" alt="${caption}" lang="${language}" loading="lazy" decoding="async"></a><figcaption>${caption}</figcaption></figure>`;
+}
+
 export const pages = [
   {
     slug: "serial-plotter",
@@ -88,6 +93,7 @@ export const pages = [
   {
     slug: "dahua-intercom-installation",
     kind: "tutorial",
+    cover: { src: "/assets/guides/doorvto-installed.jpg", width: 1062, height: 738 },
     title: ["大华楼宇对讲安装指南：doorVto 模块配网与验收", "Dahua Intercom Installation with doorVto"],
     description: [
       "面向已确认兼容的大华网络楼宇对讲。介绍 doorVto 模块的安装准备、家庭 Wi-Fi 上联、双网口隔离、DHCP 排查和现场验收。",
@@ -97,6 +103,7 @@ export const pages = [
       `<h2>安装前核对室内机和门口机</h2>
        <p>doorVto 是适配大华网络楼宇对讲的第三方模块。先记录本户室内机（VTH）的完整型号和固件版本，由物业或安装人员核对门口机（VTO）型号、接口制式、供电和兼容性。不同型号可能使用以太网、专用二线接口或不同的供电方式，端口与电源规格以对应型号的手册和模块随箱资料为准。</p>
        <p>安装前拍照记录本户原接线，并现场确认原室内机的响铃、画面、通话和正常开锁功能，方便改造后逐项对照。公共设备与线路由物业或安装人员处理。<a href="https://dahuawiki.com/Video_Intercom/SIP_2.0/Stand_Alone_VTH_and_VTO_Setup">大华 VTO 与 VTH 配置参考</a> · <a href="https://www.dahuasecurity.com/products/Discontinued-Products/Video-Intercoms/VTO2202F-P-S2">大华型号与供电规格示例</a></p>
+       ${guideFigure("doorvto-installed", 1062, 738, "zh-CN", "模块安装实拍。接线位置以设备和随箱标签为准。")}
        <h2>先配家庭 Wi-Fi，再接入本户线路</h2>
        <ol>
          <li>按随箱说明给模块供电。待管理热点出现后，用手机或电脑接入热点，再打开随箱资料提供的管理页面。</li>
@@ -104,6 +111,8 @@ export const pages = [
          <li>按随箱说明和安装方提供的本户参数完成配置，并核对双网口隔离。两只网口用于本户门禁线路透传，家庭网络经 Wi-Fi 上联。门禁侧维持原有地址规划，由各自网络管理地址分配。</li>
          <li>由安装人员断开本户相关设备供电，按原接线照片和随箱端口标签完成插接。检查连接牢靠、供电线束与金属件间的绝缘，再恢复供电。</li>
        </ol>
+       ${guideFigure("doorvto-wifi", 1020, 502, "zh-CN", "在配网页搜索家庭 Wi-Fi。页面底部可进入高级无线设置。")}
+       ${guideFigure("doorvto-isolation", 1176, 430, "zh-CN", "双网口隔离配置界面示例，画面为隔离已启用状态。")}
        <h2>长时间拿不到 IP，先查无线关联</h2>
        <p>打开配网页底部的「高级无线设置」，找到家庭 Wi-Fi 对应的客户端上联项。管理热点已启用时，仍应单独核对客户端的关联和 IPv4 状态。界面显示接口列表时，可到「网络 → 接口」交叉确认。</p>
        <ul>
@@ -122,6 +131,7 @@ export const pages = [
       `<h2>Check the indoor monitor and door station</h2>
        <p>doorVto is a third-party module for compatible Dahua IP intercoms. Record the exact model and firmware of the indoor monitor (VTH). Ask building management or the installer to verify the door station (VTO), interface, power requirements, and compatibility. Models can use Ethernet, dedicated two-wire interfaces, or different power arrangements. Check the manuals for the exact devices and the module’s installation instructions.</p>
        <p>Photograph the original wiring for your unit. Test ringing, video, two-way audio, and normal unlock before installation so you have a baseline. Leave shared equipment and wiring to building management or its installer. <a href="https://dahuawiki.com/Video_Intercom/SIP_2.0/Stand_Alone_VTH_and_VTO_Setup">Dahua VTO and VTH setup reference</a> · <a href="https://www.dahuasecurity.com/products/Discontinued-Products/Video-Intercoms/VTO2202F-P-S2">Dahua model and power specification example</a></p>
+       ${guideFigure("doorvto-installed", 1062, 738, "en", "Installed module. Follow the labels on your device and wiring harness.")}
        <h2>Set up home Wi-Fi before connecting the intercom line</h2>
        <ol>
          <li>Power the module as directed. When its setup hotspot appears, join it from a phone or computer and open the management page listed in the supplied instructions.</li>
@@ -129,6 +139,8 @@ export const pages = [
          <li>Use the supplied instructions and the settings provided by your installer for your unit. Check dual-port isolation. The two wired ports pass through the unit’s intercom line. Home network access uses the Wi-Fi uplink. Keep address assignment for each network under its existing administrator.</li>
          <li>Have the installer disconnect power to the equipment serving your unit before connecting the module. Follow the original wiring photo and the labels provided with the module. Verify that connections are secure and the power harness is insulated from metalwork before restoring power.</li>
        </ol>
+       ${guideFigure("doorvto-wifi", 1020, 502, "en", "Scan for your home Wi-Fi. Advanced Wireless Settings is at the bottom of the page.")}
+       ${guideFigure("doorvto-isolation", 1176, 430, "en", "The dual-port isolation settings screen, with isolation enabled.")}
        <h2>Check wireless association if the module cannot get an IP address</h2>
        <p>Open Advanced Wireless Settings from the setup page and find the client uplink for your home Wi-Fi. Check its association and IPv4 status separately from the module’s setup hotspot. Cross-check the IPv4 address in Network → Interfaces if that view is available.</p>
        <ul>
@@ -157,6 +169,9 @@ export const pages = [
     html: [
       `<h2>先看拆开的片段能否拼回原文</h2>
        <p>如果相邻记录看起来像 <code>[BOOT] Wi</code> 和 <code>Fi ready</code>，拼起来还是完整的 <code>[BOOT] WiFi ready</code>，通常是浏览器把连续字节分成了几次读取。一次读取的边界可以落在单词或换行中间。</p>
+       <pre><code>RX  [BOOT] Wi
+RX  Fi ready
+<mark>[BOOT] WiFi ready</mark></code></pre>
        <h2>从 20 ms 开始调接收合并间隔</h2>
        <ol><li>连接设备，在文本模式观察一段重复输出。</li><li>从默认的 <code>20 ms</code> 开始。分段仍多时试 <code>50 ms</code>，再视情况试 <code>100 ms</code>。</li><li>想观察每次读取的分块时选 <code>0 ms</code>。做二进制排查时切到 HEX。时间间隔用于合并显示。</li></ol>
        <h2>乱码和缺字分开查</h2>
@@ -164,6 +179,9 @@ export const pages = [
        <p><a href="https://developer.mozilla.org/en-US/docs/Web/API/Web_Serial_API">Web Serial API 文档</a></p>`,
       `<h2>Check whether adjacent chunks reconstruct the log</h2>
        <p>If two rows read <code>[BOOT] Wi</code> and <code>Fi ready</code>, together they still form <code>[BOOT] WiFi ready</code>. The browser can deliver a byte stream in chunks whose boundaries fall inside words or line endings.</p>
+       <pre><code>RX  [BOOT] Wi
+RX  Fi ready
+<mark>[BOOT] WiFi ready</mark></code></pre>
        <h2>Start with a 20 ms receive merge interval</h2>
        <ol><li>Connect the board and watch a repeatable message in text mode.</li><li>Start at the default <code>20 ms</code>. If the display still splits the message, try <code>50 ms</code> and then <code>100 ms</code> if needed.</li><li>Choose <code>0 ms</code> to see individual reads and switch to hex for binary debugging. The interval only groups the display.</li></ol>
        <h2>Check garbled and missing bytes separately</h2>
@@ -183,13 +201,13 @@ export const pages = [
     html: [
       `<h2>同一个 CRC 有两种写法</h2>
        <p>对 <code>01 03 00 00 00 0A</code> 计算 CRC-16/MODBUS，寄存器值是 <code>0xCDC5</code>。Modbus RTU 规定 CRC 字段先发低字节，因此线路末尾是 <code>C5 CD</code>。</p>
-       <pre>01 03 00 00 00 0A C5 CD</pre>
+       <pre><code>01 03 00 00 00 0A <mark>C5 CD</mark></code></pre>
        <h2>排查 CRC 校验失败</h2>
        <ol><li>把从站地址、功能码和数据放入计算器。已收到的 CRC 不参与这次重算。</li><li>使用 CRC-16/MODBUS，初始值 <code>0xFFFF</code>，按低位右移实现时使用 <code>0xA001</code>。</li><li>比对报文最后两个字节。串口工具请选择 HEX 发送，文本模式会把输入当成字符发送。</li></ol>
        <p><a href="https://www.modbus.org/docs/Modbus_over_serial_line_V1.pdf#page=14">Modbus 串行线路规范</a></p>`,
       `<h2>One CRC, two representations</h2>
        <p>CRC-16/MODBUS gives a register value of <code>0xCDC5</code> for <code>01 03 00 00 00 0A</code>. Modbus RTU sends the low byte of the CRC first, so the final bytes on the wire are <code>C5 CD</code>.</p>
-       <pre>01 03 00 00 00 0A C5 CD</pre>
+       <pre><code>01 03 00 00 00 0A <mark>C5 CD</mark></code></pre>
        <h2>Diagnose a checksum mismatch</h2>
        <ol><li>Enter the device address, function code, and data into the calculator. Leave the received CRC out of this calculation.</li><li>Use CRC-16/MODBUS with init <code>0xFFFF</code> and <code>0xA001</code> for the reflected, right-shifting implementation.</li><li>Compare the final two bytes. To send this frame from a serial console, choose hex mode so the console sends bytes instead of text characters.</li></ol>
        <p><a href="https://www.modbus.org/docs/Modbus_over_serial_line_V1.pdf#page=14">Modbus serial line specification</a></p>`

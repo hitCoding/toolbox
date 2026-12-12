@@ -29,13 +29,33 @@ const tutorialIndex = {
 function tutorialList(lang, index) {
   const items = tutorials.map(tutorial => `
         <li>
-          <article class="tutorial-card">
-            <h2><a href="${pathFor(tutorial.slug, lang)}">${escape(tutorial.title[index])}</a></h2>
-            <p>${escape(tutorial.description[index])}</p>
+          <article class="tutorial-card${tutorial.cover ? " tutorial-card-with-cover" : ""}">
+            ${tutorial.cover ? `<img class="tutorial-cover" src="${tutorial.cover.src}" width="${tutorial.cover.width}" height="${tutorial.cover.height}" alt="" decoding="async">` : ""}
+            <div class="tutorial-card-body">
+              <h2><a href="${pathFor(tutorial.slug, lang)}">${escape(tutorial.title[index])}</a></h2>
+              <p>${escape(tutorial.description[index])}</p>
+              <span class="tutorial-read" aria-hidden="true">${index ? "Read guide" : "阅读教程"} <span>→</span></span>
+            </div>
           </article>
         </li>`).join("");
   return `<ul class="tutorial-list">${items}
       </ul>`;
+}
+
+function renderGuide(html, index) {
+  const headings = [];
+  const body = html.replace(/<h2>([^<]+)<\/h2>/g, (_, label) => {
+    const id = `section-${headings.length + 1}`;
+    headings.push({ id, label });
+    return `<h2 id="${id}">${label}</h2>`;
+  });
+  return `<div class="guide-layout">
+        <nav class="guide-contents" aria-labelledby="guide-contents-title">
+          <h2 id="guide-contents-title">${index ? "On this page" : "本文目录"}</h2>
+          <ol>${headings.map(({ id, label }) => `<li><a href="#${id}">${label}</a></li>`).join("")}</ol>
+        </nav>
+        <article class="search-content guide-content">${body}</article>
+      </div>`;
 }
 
 function localize(html, lang) {
@@ -80,6 +100,10 @@ function pageMarkup(page, lang, index) {
   const article = page.tool ? "section" : "article";
   const isGuide = page.kind === "tutorial";
   const isTutorialIndex = page === tutorialIndex;
+  const isReadingPage = isGuide || isTutorialIndex;
+  const content = isTutorialIndex ? tutorialList(lang, index)
+    : isGuide ? renderGuide(page.html[index], index)
+    : `<${article} class="search-content">${page.html[index]}</${article}>`;
   return `<!doctype html>
 <html lang="${lang}" data-page-language="${lang}">
   <head>
@@ -98,7 +122,7 @@ function pageMarkup(page, lang, index) {
     <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
     <link rel="stylesheet" href="/styles.css?v=20261209-2">
     ${tool ? `<link rel="stylesheet" href="/${standalone ? "instrument" : tool}.css?v=2">` : ""}
-    <link rel="stylesheet" href="/search-pages.css?v=20261209-tutorials">
+    <link rel="stylesheet" href="/search-pages.css?v=20261212-articles">
     ${tool && !standalone ? '<script src="https://unpkg.com/lucide@0.468.0/dist/umd/lucide.min.js" defer></script>' : ""}
     <script src="/i18n.js?v=${version}" defer></script>
     ${tool ? `<script src="/${tool}.js?v=2" ${tool === "serial" ? "defer" : 'type="module"'}></script>` : ""}
@@ -114,13 +138,14 @@ function pageMarkup(page, lang, index) {
         <span class="language-options" aria-hidden="true"><span data-language="zh-CN" lang="zh-CN">中文</span><span data-language="en" lang="en">EN</span></span>
       </a>
     </header>
-    <main class="search-main">
+    <main class="search-main${isReadingPage ? " reading-main" : ""}">
       <div class="search-intro">
+        ${isGuide ? `<a class="guide-back" href="${pathFor("tutorials", lang)}">← ${index ? "All tutorials" : "全部教程"}</a>` : ""}
         <h1>${escape(title)}</h1><p>${escape(description)}</p>
         ${tool === "serial" ? `<p><a href="/serial.html">${index ? "Open full-screen console" : "打开全屏串口工具"}</a></p>` : ""}
       </div>
       ${toolMarkup(page, lang)}
-      ${isTutorialIndex ? tutorialList(lang, index) : `<${article} class="search-content">${page.html[index]}</${article}>`}
+      ${content}
       ${isGuide ? '<!-- AdSense manual placement: below the guide text and away from tool controls. -->' : ""}
       ${related ? `<nav class="search-related" aria-label="${index ? "Related pages" : "相关页面"}"><h2>${index ? "Related pages" : "相关页面"}</h2><ul>${related}</ul></nav>` : ""}
     </main>
