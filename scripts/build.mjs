@@ -21,8 +21,8 @@ const tutorialIndex = {
   slug: "tutorials",
   title: ["教程", "Tutorials"],
   description: [
-    "串口调试、嵌入式开发与数据转换的实用教程。",
-    "Practical guides to serial debugging, embedded development, and data conversion."
+    "电子物料管理、开源项目、串口调试与嵌入式开发的实用教程。",
+    "Practical guides to electronic parts management, open-source projects, serial debugging, and embedded development."
   ]
 };
 

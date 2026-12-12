@@ -91,6 +91,115 @@ export const pages = [
     related: ["modbus-crc16", "serial-console"]
   },
   {
+    slug: "parts-workbench-guide",
+    kind: "tutorial",
+    title: ["电子物料管理教程：用料格整理库存与项目 BOM", "Electronic Parts Management with Parts Workbench"],
+    description: [
+      "从本地安装料格开始，建立收纳盒与器件档案，导入立创订单、验收入库，再用嘉立创 EDA BOM 核料和打印找料位置图。附 Docker 部署与备份方法。",
+      "Set up Parts Workbench, organize storage boxes, receive LCSC orders, match an EasyEDA BOM, and print picking maps. Includes Docker setup and backups."
+    ],
+    html: [
+      `<h2>料格能解决什么问题</h2>
+       <p>电子元件越来越多，常见的问题是买过却找不到、重复采购，或者焊板前拿着 BOM 逐个翻料盒。「料格」把器件档案、实物库存和项目用料连接起来：先记录元件放在哪个盒格，再根据 BOM 生成缺料清单和找料位置图。</p>
+       <p><a href="https://github.com/hitCoding/parts-workbench">查看料格项目源码与 README</a>。这是可自行部署的电子物料工作台，使用 Vue 3、FastAPI 和 SQLite。数据保存在运行服务的电脑或服务器上；本页介绍部署和使用流程，在线工具站不保存你的库存。</p>
+       <h2>第一步：在本机安装并启动</h2>
+       <p>准备 Git、Python 3.11 或更新版本、uv，以及 Node.js 20.19+ 或 22.12+。以下命令适用于 macOS / Linux 终端；首次启动需要联网安装依赖并构建页面。</p>
+       <pre><code>git clone https://github.com/hitCoding/parts-workbench.git
+cd parts-workbench
+./run.sh</code></pre>
+       <p>打开 <code>http://127.0.0.1:8765</code>，创建首个管理员账号，密码至少 10 个字符。macOS 也可以双击项目中的 <code>start.command</code>。空库可以选择「载入示例数据」先熟悉操作，再整理真实库存。</p>
+       <p>如果端口被占用，改用 <code>PARTS_PORT=8767 ./run.sh</code>，访问地址也相应改为 <code>http://127.0.0.1:8767</code>。关闭终端或按 Ctrl+C 会停止服务。</p>
+       <h2>第二步：让盒格编号对应实物</h2>
+       <ol>
+         <li>先给实物盒贴上盒号，例如电阻盒 <code>R01</code>、电容盒 <code>C01</code>。在工作台新建同名盒子，按实际收纳盒填写行列数；创建后行列固定。</li>
+         <li>格号自动生成，如 <code>A1</code>、<code>A2</code>。保持软件布局与实物方向一致，避免取料时左右颠倒。</li>
+         <li>填写器件类别、完整型号、数值、封装、关键参数和商城编号。零散器件可在「采购与入库」使用「手动入库」，选择新器件入库或已有器件补货。</li>
+       </ol>
+       <p>一个格子只存一种器件，同一种器件可以分放多个格子。数量可记录为精确、估算或未知；项目占用和领料依赖精确库存，拿不准时先盘点。比如 <code>10kΩ / 0603 / 1%</code> 与其他精度或封装的电阻应分别核对，不能只凭“10k”混放。</p>
+       <h2>第三步：导入立创订单并验收入库</h2>
+       <p>从商城导出订单详情文件，在「采购与入库」选择「导入立创订单」，上传 XLS、XLSX 或 CSV。核对订单号、商品名称、完整型号、数量和参数，检查预览后确认导入。</p>
+       <p><strong>导入订单只建立采购记录和器件档案，不增加现货库存。</strong> 到货后再点击「验收此订单」，勾选本次实际到货项，填写数量并指定盒格，确认后才入库。分批到货就分批验收。</p>
+       <p>批量整理时可按类别分配格子：盒名包含对应类别，例如“贴片电阻”“贴片电容”。也可以选择具体盒子按顺序分配，保存前仍应对照实物。需要修正已导入订单时使用「编辑订单」；已经入库的数量或位置有误时使用「修改验收」，避免另建一笔入库造成重复计数。</p>
+       <h2>第四步：导入 BOM，核对匹配和缺料</h2>
+       <ol>
+         <li>进入「项目与 BOM」，导入立创 / 嘉立创 EDA 导出的 XLSX、XLS 或 CSV。检查列映射和预览，确认型号、位号、封装及商城编号。</li>
+         <li><code>Quantity</code> 按单板用量处理，制作板数另外填写。例如单板需要 4 个电阻、制作 3 块板，总需求就是 12 个。</li>
+         <li>自动匹配优先使用商城编号；没有命中时再检查完整型号或阻容感规格。逐条查看差异提示、未匹配原因和备选器件，必要时人工确认。</li>
+         <li>将不焊接的器件设为「不贴装」，自备或样品设为「外部自备 / 样品」并注明来源。它们不参与库存扣减或缺料采购建议。</li>
+       </ol>
+       <p>型号相近不代表可以互换，电容耐压更高也不会被程序自动认定为替代料。参数冲突需要结合设计核对。估算或未知数量先盘点，在途采购先验收；它们不能直接当成可用的精确库存。</p>
+       <h2>第五步：打印位置图，再占用和领料</h2>
+       <p>在项目中打开「位置清单」查看按盒号、格子排列的器件、位号和建议取料数，支持 CSV 导出和打印。点击「打印位置图」，可按实际盒格布局高亮本项目需要的格子，使用 A4 横向打印或保存 PDF，拿着图到实物盒找料。</p>
+       <p>未匹配、缺料或待盘点时，确认提示后仍可输出已知位置，待处理项会保留在清单中。<strong>打印清单不会占用或扣减库存。</strong> 所有需要库存取料的行核对完成且数量充足后，先占用以避免其他项目重复分配，再确认领料完成扣减。</p>
+       <p>例如某器件精确库存为 20 个，本项目需要 12 个：占用后实际库存仍为 20，其他项目可用量减少；领料后库存才变为 8。已领料项目不能重复领料，具体变动可在流水中核对。</p>
+       <h2>可选：用 Docker 部署到常开设备</h2>
+       <p>需要长期运行时，可在安装了 Docker 和 Compose 的机器上克隆项目，然后执行：</p>
+       <pre><code>cd parts-workbench
+cp .env.example .env
+# 先编辑 .env，将 PARTS_SETUP_TOKEN 换成自己的随机长口令
+docker compose up --build -d</code></pre>
+       <p>默认只绑定本机 <code>127.0.0.1:8765</code>，首次创建管理员需输入配置的初始化口令。局域网访问时，将 <code>PARTS_BIND</code> 改为 <code>0.0.0.0</code>，把服务机器的实际 IP 加入 <code>PARTS_ALLOWED_HOSTS</code>，修改后重新执行 Compose 启动命令。手机访问该机器的 IP 和端口。</p>
+       <p>HTTP 使用 <code>PARTS_SECURE_COOKIE=0</code>；通过 HTTPS 反向代理访问时设为 <code>1</code>，并把实际域名加入主机白名单。仓库提供 <a href="https://github.com/hitCoding/parts-workbench/blob/main/docs/Caddyfile.example">Caddy 配置示例</a>。手机实时扫码需要 HTTPS；HTTP 局域网可使用拍照或图片识码。</p>
+       <p>数据保存在 <code>parts-store</code> 命名卷中。不要用 <code>docker compose down -v</code> 做日常停止，它会删除数据卷。具体部署配置与版本变化以项目 README 为准。</p>
+       <h2>备份、恢复与多人使用</h2>
+       <p>在「数据与备份」下载 SQLite 快照，并定期复制到其他设备。常规本机运行时主库是 <code>data/inventory.sqlite3</code>，自动快照位于 <code>backups/</code>。图片和 PDF 附件存储在数据库内，会随备份一起携带。</p>
+       <p>恢复前先预览并备份当前数据：恢复会替换当前业务数据和附件，保留当前账号、会话及审计；换新机器时先创建管理员，再导入备份。备份文件包含密码哈希，应妥善保存。</p>
+       <p>多人使用时连接同一个服务，管理员可添加编辑者或只读成员。当前权限作用于整个工作台，不提供多工作室独立隔离，也不支持多台设备离线修改后自动合并。数据库应放在服务机器的本地磁盘，不要让多台电脑通过共享目录直接写同一个数据库。</p>
+       <h2>完成一次小项目练习</h2>
+       <p>先用一个收纳盒和一张小 BOM 跑通：建盒 → 录入或订单验收 → 匹配 BOM → 打印位置图 → 占用与领料 → 检查流水 → 下载备份。确认实物位置、库存数量和项目用量一致后，再逐步整理剩余物料。</p>
+       <p><a href="https://github.com/hitCoding/parts-workbench">项目源码与完整使用说明</a> · <a href="https://github.com/hitCoding/parts-workbench/issues">问题反馈</a></p>`,
+      `<h2>What Parts Workbench does</h2>
+       <p>Parts Workbench connects electronic component records, physical storage locations, and project requirements. Record where each part lives, then use a bill of materials (BOM) to identify shortages and print a picking map before assembling a board.</p>
+       <p><a href="https://github.com/hitCoding/parts-workbench">Browse the source and README</a>. The application uses Vue 3, FastAPI, and SQLite and runs on your own computer or server. This Toolbox page is a guide; it does not store your inventory.</p>
+       <h2>Step 1: Install and run locally</h2>
+       <p>Install Git, Python 3.11 or later, uv, and Node.js 20.19+ or 22.12+. Run these commands in a macOS or Linux terminal. The first launch needs internet access to install dependencies and build the interface.</p>
+       <pre><code>git clone https://github.com/hitCoding/parts-workbench.git
+cd parts-workbench
+./run.sh</code></pre>
+       <p>Open <code>http://127.0.0.1:8765</code> and create the first administrator with a password of at least 10 characters. On macOS, you can also double-click <code>start.command</code>. An empty database offers optional sample data for learning the workflow.</p>
+       <p>If the port is busy, run <code>PARTS_PORT=8767 ./run.sh</code> and open <code>http://127.0.0.1:8767</code>. Closing the terminal or pressing Ctrl+C stops the service.</p>
+       <h2>Step 2: Match storage locations to physical boxes</h2>
+       <ol>
+         <li>Label physical boxes with identifiers such as <code>R01</code> for resistors and <code>C01</code> for capacitors. Create matching boxes in the app with the correct row and column counts, which are fixed after creation.</li>
+         <li>Cells receive identifiers such as <code>A1</code> and <code>A2</code>. Keep the physical box orientation consistent with the screen.</li>
+         <li>Record the category, full model, value, package, specifications, and supplier part number. For loose parts, use manual receiving under the purchasing section to create a new component or replenish an existing one.</li>
+       </ol>
+       <p>A cell holds one component type; a component can occupy several cells. Quantities may be exact, estimated, or unknown. Reservations and issuing use exact stock, so count uncertain quantities first. Check package and tolerance as well as nominal value before grouping resistors together.</p>
+       <h2>Step 3: Import an LCSC order and receive parts</h2>
+       <p>Export an order detail file from LCSC and select the LCSC order import in the purchasing section. Upload XLS, XLSX, or CSV, review the order number, full models, quantities, and specifications, then confirm the preview.</p>
+       <p><strong>Importing an order creates purchasing records and component records; it does not increase physical stock.</strong> Once the delivery arrives, open order receiving, select the delivered items, enter actual quantities, and assign cells. Confirm receiving to add inventory. Receive partial deliveries separately.</p>
+       <p>Batch assignment can use category names in box names or fill a selected box in sequence. Check the proposed cells against the physical boxes. Use order editing to correct purchasing details and receipt editing to correct received quantities or locations, avoiding duplicate receiving records.</p>
+       <h2>Step 4: Import a BOM and review matches</h2>
+       <ol>
+         <li>Open projects and BOMs, then import an XLSX, XLS, or CSV exported from EasyEDA / JLC EDA. Review column mapping, models, reference designators, packages, and supplier part numbers.</li>
+         <li><code>Quantity</code> means usage per board. Enter the board count separately: four resistors per board across three boards requires twelve resistors.</li>
+         <li>Automatic matching prioritizes supplier part numbers, then checks full models or passive component specifications when appropriate. Review differences, unresolved matches, and alternatives before confirming manually.</li>
+         <li>Mark unpopulated components as do not populate, and externally supplied parts or samples accordingly. These rows do not consume inventory or generate purchasing suggestions for stock shortages.</li>
+       </ol>
+       <p>Similar model names do not establish interchangeability. A higher voltage rating is not automatically accepted as a substitute. Review conflicting requirements against the design. Count estimated or unknown stock, and receive deliveries before treating them as available exact inventory.</p>
+       <h2>Step 5: Print a picking map, reserve, and issue</h2>
+       <p>Open the location list to see components, reference designators, and suggested picking quantities sorted by box and cell. Export CSV or print it. The picking map highlights required cells in the actual box layout and supports A4 landscape printing or saving as PDF.</p>
+       <p>You can acknowledge unresolved matches, shortages, or pending counts and still print known locations; unresolved items remain listed. <strong>Printing does not reserve or deduct stock.</strong> Once every row requiring stock has sufficient verified inventory, reserve the components to avoid allocation to another project, then confirm issuing to deduct them.</p>
+       <p>For example, reserving twelve out of twenty components leaves physical stock at twenty while reducing availability for other projects. Issuing the twelve reduces stock to eight. A project cannot issue twice; inspect inventory history to verify changes.</p>
+       <h2>Optional: Deploy with Docker</h2>
+       <p>For an always-on installation, clone the repository on a machine with Docker and Compose, then run:</p>
+       <pre><code>cd parts-workbench
+cp .env.example .env
+# Edit .env first: replace PARTS_SETUP_TOKEN with your own long random token
+docker compose up --build -d</code></pre>
+       <p>The default binding is local only at <code>127.0.0.1:8765</code>. Creating the first administrator requires the configured setup token. For LAN access, set <code>PARTS_BIND=0.0.0.0</code>, add the server's actual IP to <code>PARTS_ALLOWED_HOSTS</code>, and rerun the Compose start command. Open that IP and port from your phone.</p>
+       <p>Use <code>PARTS_SECURE_COOKIE=0</code> over HTTP. For an HTTPS reverse proxy, set it to <code>1</code> and add the actual domain to the allowed hosts. See the repository's <a href="https://github.com/hitCoding/parts-workbench/blob/main/docs/Caddyfile.example">Caddy example</a>. Live phone camera scanning requires HTTPS; LAN HTTP supports photo or image scanning.</p>
+       <p>Data lives in the <code>parts-store</code> named volume. Do not use <code>docker compose down -v</code> for routine shutdown because it removes the data volume. Check the project README for deployment details and version changes.</p>
+       <h2>Backups, restoration, and shared access</h2>
+       <p>Download SQLite snapshots from the data and backup section and regularly copy them to another device. A standard local installation stores the database at <code>data/inventory.sqlite3</code> and snapshots in <code>backups/</code>. Images and PDF attachments are stored inside the database and travel with backups.</p>
+       <p>Preview a restore and back up current data first. Restoration replaces business data and attachments while preserving current accounts, sessions, and audit records. On a new machine, create an administrator before importing a backup. Backup files contain password hashes and should be stored securely.</p>
+       <p>For shared access, connect everyone to the same service. Administrators can add editors or read-only members. Permissions apply to the entire workbench; separate studio isolation and merging offline edits from multiple devices are not supported. Keep SQLite on the server's local disk rather than letting multiple computers write it through a shared folder.</p>
+       <h2>Try one small project first</h2>
+       <p>Start with one box and a short BOM: create the box, receive parts, review BOM matches, print the picking map, reserve and issue parts, check inventory history, and download a backup. Verify locations and quantities before expanding to the rest of your collection.</p>
+       <p><a href="https://github.com/hitCoding/parts-workbench">Source and full documentation</a> · <a href="https://github.com/hitCoding/parts-workbench/issues">Report an issue</a></p>`
+    ]
+  },
+  {
     slug: "dahua-intercom-installation",
     kind: "tutorial",
     cover: { src: "/assets/guides/doorvto-installed.jpg", width: 1062, height: 738 },
