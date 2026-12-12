@@ -122,12 +122,12 @@ function pageMarkup(page, lang, index) {
     <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
     <link rel="stylesheet" href="/styles.css?v=20261209-2">
     ${tool ? `<link rel="stylesheet" href="/${standalone ? "instrument" : tool}.css?v=2">` : ""}
-    <link rel="stylesheet" href="/search-pages.css?v=20261212-manual">
+    <link rel="stylesheet" href="/search-pages.css?v=20261212-reading">
     ${tool && !standalone ? '<script src="https://unpkg.com/lucide@0.468.0/dist/umd/lucide.min.js" defer></script>' : ""}
     <script src="/i18n.js?v=${version}" defer></script>
     ${tool ? `<script src="/${tool}.js?v=2" ${tool === "serial" ? "defer" : 'type="module"'}></script>` : ""}
   </head>
-  <body class="search-page${tool === "serial" ? " serial-landing" : ""}">
+  <body class="search-page${tool === "serial" ? " serial-landing" : ""}${isReadingPage ? " reading-page" : ""}">
     <header class="search-header">
       <nav class="search-nav" aria-label="${index ? "Site navigation" : "站点导航"}">
         <a class="search-brand" href="/">Toolbox</a>
