@@ -86,6 +86,67 @@ export const pages = [
     related: ["modbus-crc16", "serial-console"]
   },
   {
+    slug: "dahua-intercom-installation",
+    kind: "tutorial",
+    title: ["大华楼宇对讲安装指南：doorVto 模块配网与验收", "Dahua Intercom Installation with doorVto"],
+    description: [
+      "面向已确认兼容的大华网络楼宇对讲。介绍 doorVto 模块的安装准备、家庭 Wi-Fi 上联、双网口隔离、DHCP 排查和现场验收。",
+      "Install a doorVto module on a confirmed compatible Dahua IP intercom. Check power, configure the Wi-Fi uplink, isolate the networks, and verify operation."
+    ],
+    html: [
+      `<h2>安装前核对室内机和门口机</h2>
+       <p>doorVto 是适配大华网络楼宇对讲的第三方模块。先记录本户室内机（VTH）的完整型号和固件版本，由物业或安装人员核对门口机（VTO）型号、接口制式、供电和兼容性。不同型号可能使用以太网、专用二线接口或不同的供电方式，端口与电源规格以对应型号的手册和模块随箱资料为准。</p>
+       <p>安装前拍照记录本户原接线，并现场确认原室内机的响铃、画面、通话和正常开锁功能，方便改造后逐项对照。公共设备与线路由物业或安装人员处理。<a href="https://dahuawiki.com/Video_Intercom/SIP_2.0/Stand_Alone_VTH_and_VTO_Setup">大华 VTO 与 VTH 配置参考</a> · <a href="https://www.dahuasecurity.com/products/Discontinued-Products/Video-Intercoms/VTO2202F-P-S2">大华型号与供电规格示例</a></p>
+       <h2>先配家庭 Wi-Fi，再接入本户线路</h2>
+       <ol>
+         <li>按随箱说明给模块供电。待管理热点出现后，用手机或电脑接入热点，再打开随箱资料提供的管理页面。</li>
+         <li>按模块界面选择家庭 2.4 GHz Wi-Fi，保存后查看上联是否关联并获得 IPv4 地址。记录上联地址，方便从家庭网络侧管理。</li>
+         <li>按随箱说明和安装方提供的本户参数完成配置，并核对双网口隔离。两只网口用于本户门禁线路透传，家庭网络经 Wi-Fi 上联。门禁侧维持原有地址规划，由各自网络管理地址分配。</li>
+         <li>由安装人员断开本户相关设备供电，按原接线照片和随箱端口标签完成插接。检查连接牢靠、供电线束与金属件间的绝缘，再恢复供电。</li>
+       </ol>
+       <h2>长时间拿不到 IP，先查无线关联</h2>
+       <p>打开配网页底部的「高级无线设置」，找到家庭 Wi-Fi 对应的客户端上联项。管理热点已启用时，仍应单独核对客户端的关联和 IPv4 状态。界面显示接口列表时，可到「网络 → 接口」交叉确认。</p>
+       <ul>
+         <li><strong>客户端未关联。</strong> 检查是否选中了正确的 2.4 GHz 网络，再核对密码、信号和加密方式。</li>
+         <li><strong>已关联但没有 IPv4。</strong> 确认家庭路由器开启 DHCP，且地址池还有可用地址。</li>
+         <li><strong>已有 IPv4，但配网页仍在等待。</strong> 先刷新状态，再从同一家庭网络核对管理页是否可达。需要联网的功能另行测试。</li>
+       </ul>
+       <p><a href="https://openwrt.org/docs/guide-user/network/network_configuration">OpenWrt 网络接口参考</a></p>
+       <h2>通电后的验收顺序</h2>
+       <ol>
+         <li>从门口机呼叫本户，确认原室内机正常响铃、显示画面并能双向通话。</li>
+         <li>由住户或安装人员通过原室内机执行一次正常开锁，在现场确认门锁动作。</li>
+         <li>如已启用来访提醒，核对呼叫时间及对应门口机。重新上电后重复测试，确认模块和原室内机恢复正常。</li>
+       </ol>
+       <p>验收通过后再固定模块并合盖。若原机功能异常，先请安装人员恢复本户原接线并复测，再检查模块接线和参数。</p>`,
+      `<h2>Check the indoor monitor and door station</h2>
+       <p>doorVto is a third-party module for compatible Dahua IP intercoms. Record the exact model and firmware of the indoor monitor (VTH). Ask building management or the installer to verify the door station (VTO), interface, power requirements, and compatibility. Models can use Ethernet, dedicated two-wire interfaces, or different power arrangements. Check the manuals for the exact devices and the module’s installation instructions.</p>
+       <p>Photograph the original wiring for your unit. Test ringing, video, two-way audio, and normal unlock before installation so you have a baseline. Leave shared equipment and wiring to building management or its installer. <a href="https://dahuawiki.com/Video_Intercom/SIP_2.0/Stand_Alone_VTH_and_VTO_Setup">Dahua VTO and VTH setup reference</a> · <a href="https://www.dahuasecurity.com/products/Discontinued-Products/Video-Intercoms/VTO2202F-P-S2">Dahua model and power specification example</a></p>
+       <h2>Set up home Wi-Fi before connecting the intercom line</h2>
+       <ol>
+         <li>Power the module as directed. When its setup hotspot appears, join it from a phone or computer and open the management page listed in the supplied instructions.</li>
+         <li>Select your home 2.4 GHz Wi-Fi network. Check that the wireless client associates and obtains an IPv4 address. Record the uplink address for management from the home network.</li>
+         <li>Use the supplied instructions and the settings provided by your installer for your unit. Check dual-port isolation. The two wired ports pass through the unit’s intercom line. Home network access uses the Wi-Fi uplink. Keep address assignment for each network under its existing administrator.</li>
+         <li>Have the installer disconnect power to the equipment serving your unit before connecting the module. Follow the original wiring photo and the labels provided with the module. Verify that connections are secure and the power harness is insulated from metalwork before restoring power.</li>
+       </ol>
+       <h2>Check wireless association if the module cannot get an IP address</h2>
+       <p>Open Advanced Wireless Settings from the setup page and find the client uplink for your home Wi-Fi. Check its association and IPv4 status separately from the module’s setup hotspot. Cross-check the IPv4 address in Network → Interfaces if that view is available.</p>
+       <ul>
+         <li><strong>Client has not associated.</strong> Check the selected 2.4 GHz network, credentials, signal strength, and encryption settings.</li>
+         <li><strong>Client has associated without an IPv4 address.</strong> Check that DHCP is enabled on the home router and that its address pool has space.</li>
+         <li><strong>IPv4 is present, but setup still shows a pending connection.</strong> Refresh the status and check whether the management page is reachable from the same home network. Test internet-dependent features separately.</li>
+       </ul>
+       <p><a href="https://openwrt.org/docs/guide-user/network/network_configuration">OpenWrt network interface reference</a></p>
+       <h2>Verify operation after powering up</h2>
+       <ol>
+         <li>Call your unit from the door station. Verify that the original indoor monitor rings, shows video, and supports two-way audio.</li>
+         <li>Have the resident or installer use the original indoor monitor to unlock the door and verify the lock action in person.</li>
+         <li>If visitor notifications are enabled, check the call time and the corresponding door station. Repeat the checks after a power cycle.</li>
+       </ol>
+       <p>Secure the module and close the enclosure after testing. If the original intercom stops working correctly, have the installer restore and retest the original wiring before troubleshooting the module.</p>`
+    ]
+  },
+  {
     slug: "esp32-serial-logs",
     kind: "tutorial",
     title: ["ESP32 串口日志被拆成多段怎么办", "How to Fix Fragmented ESP32 Serial Logs"],
