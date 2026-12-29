@@ -1,7 +1,7 @@
 const { t } = toolboxLocale;
 const elements = Object.fromEntries([
   "connectButton", "selectPortButton", "connectionState", "baudRate", "dataBits", "stopBits", "parity", "flowControl",
-  "dtr", "rts", "receiveTimeout", "rxBytes", "txBytes", "receiveMode", "timestamp", "autoScroll", "exportLog", "clearLog", "terminalOutput",
+  "dtr", "rts", "breakSignal", "receiveTimeout", "rxBytes", "txBytes", "receiveMode", "timestamp", "autoScroll", "exportLog", "clearLog", "terminalOutput",
   "aliasField", "portAlias", "sendInterval", "repeatButton",
   "sendForm", "sendInput", "sendMode", "lineEnding", "sendButton", "unsupported", "serialToast"
 ].map(id => [id, document.getElementById(id)]));
@@ -13,6 +13,7 @@ const portLabels = new WeakMap();
 let nextPortNumber = 1;
 let repeatJob = null;
 let pendingWrite = null;
+let pendingBreak = null;
 let disconnecting = false;
 let reader = null;
 let keepReading = false;
@@ -109,13 +110,15 @@ function renderConnectionStatus() {
 function renderSendControls() {
   const connected = keepReading && !disconnecting;
   const repeating = Boolean(repeatJob);
+  const canSend = connected && !elements.breakSignal.checked && !pendingBreak;
+  elements.breakSignal.disabled = !connected || Boolean(pendingBreak);
   elements.repeatButton.textContent = repeating ? t("停止发送", "Stop") : t("定时发送", "Repeat");
   elements.repeatButton.setAttribute("aria-pressed", String(repeating));
-  elements.repeatButton.disabled = !connected || (!repeating && Boolean(pendingWrite));
+  elements.repeatButton.disabled = !canSend || (!repeating && Boolean(pendingWrite));
   elements.sendInterval.disabled = repeating;
   elements.sendInput.disabled = !connected;
   elements.sendInput.readOnly = repeating;
-  elements.sendButton.disabled = !connected || repeating || Boolean(pendingWrite);
+  elements.sendButton.disabled = !canSend || repeating || Boolean(pendingWrite);
   elements.lineEnding.disabled = repeating || sendMode === "hex";
   for (const button of elements.sendMode.querySelectorAll("button")) button.disabled = repeating;
 }
@@ -183,6 +186,9 @@ async function disconnect() {
   elements.connectButton.disabled = true;
   stopRepeat();
   if (pendingWrite) await pendingWrite;
+  if (pendingBreak) await pendingBreak;
+  if (elements.breakSignal.checked && lastPort) await applyBreak(false);
+  elements.breakSignal.checked = false;
   if (reader) { try { await reader.cancel(); } catch {} }
   if (port) { try { await port.close(); } catch {} }
   if (receiveMode === "text") receiveTextBuffer += decoder.decode();
@@ -190,6 +196,30 @@ async function disconnect() {
   disconnecting = false;
   port = null; setConnected(false); appendLine("system", "串口已断开", "Serial disconnected");
 }
+
+async function applyBreak(enabled) {
+  try {
+    if (pendingWrite) await pendingWrite;
+    if (enabled && disconnecting) {
+      elements.breakSignal.checked = false;
+      return;
+    }
+    await port.setSignals({ break: enabled });
+    appendLine("system", enabled ? "BREAK 已开启" : "BREAK 已关闭", enabled ? "BREAK on" : "BREAK off");
+  } catch (error) {
+    elements.breakSignal.checked = !enabled;
+    appendLine("error", `BREAK 设置失败：${error.message}`, `Could not set BREAK: ${error.message}`);
+  }
+}
+
+elements.breakSignal.addEventListener("change", async () => {
+  stopRepeat();
+  pendingBreak = applyBreak(elements.breakSignal.checked);
+  renderSendControls();
+  await pendingBreak;
+  pendingBreak = null;
+  renderSendControls();
+});
 
 async function updateSignals() {
   if (!port) return;

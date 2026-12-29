@@ -8,10 +8,10 @@
     <title data-en="Serial Console · Toolbox">串口调试 · Toolbox</title>
     <link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
     <link rel="stylesheet" href="styles.css?v=20261209-2" />
-    <link rel="stylesheet" href="serial.css?v=4" />
+    <link rel="stylesheet" href="serial.css?v=5" />
     <script src="https://unpkg.com/lucide@0.468.0/dist/umd/lucide.min.js" defer></script>
     <script src="i18n.js?v=20261209-2" defer></script>
-    <script src="serial.js?v=4" defer></script>
+    <script src="serial.js?v=5" defer></script>
   </head>
   <body class="serial-body">
     <header class="serial-header">
@@ -49,6 +49,7 @@
           <div class="panel-title"><h2 data-en="Control signals">控制信号</h2><i data-lucide="circuit-board"></i></div>
           <label class="switch-row"><span><b>DTR</b><small>Data Terminal Ready</small></span><input type="checkbox" id="dtr" /><i></i></label>
           <label class="switch-row"><span><b>RTS</b><small>Request To Send</small></span><input type="checkbox" id="rts" /><i></i></label>
+          <label class="switch-row"><span><b>BREAK</b><small data-en="Hold TXD low">持续拉低 TXD</small></span><input type="checkbox" id="breakSignal" disabled /><i></i></label>
         </section>
         <section class="receive-settings">
           <div class="panel-title"><h2 data-en="Receive settings">接收设置</h2><i data-lucide="timer"></i></div>
