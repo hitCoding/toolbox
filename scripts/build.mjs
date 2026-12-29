@@ -92,7 +92,7 @@ function pageMarkup(page, lang, index) {
   const url = origin + pathFor(page.slug, lang);
   const alternate = pathFor(page.slug, otherLang);
   const standalone = standaloneTools.has(page.tool);
-  const toolVersion = page.tool === "serial" ? 3 : 2;
+  const toolVersion = page.tool === "serial" ? 4 : 2;
   const tool = standalone || page.tool === "serial" ? page.tool : page.tool ? "codec" : "";
   const related = (page.related || []).map(slug => {
     const item = pages.find(entry => entry.slug === slug);

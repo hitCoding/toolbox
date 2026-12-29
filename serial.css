@@ -11,6 +11,8 @@
 .connection-state.connected { color: #9bddc8; }
 .connection-state.connected span { background: #42b493; box-shadow: 0 0 0 4px rgba(66,180,147,.13); }
 .serial-header .primary-button { margin-left: 0; }
+.serial-header #connectButton { flex-shrink: 0; font-size: 13px; }
+.serial-header #connectButton.is-connected { background: #713731; border-color: #bd665a; }
 .serial-header .secondary-button { color: #eef0f4; border-color: #464b54; background: #2b2f36; }
 .serial-header button:disabled { cursor: not-allowed; opacity: .45; }
 
@@ -88,8 +90,8 @@
   .serial-body { height: auto; overflow: auto; }
   .serial-header { position: sticky; top: 0; z-index: 4; padding: 0 12px; }
   .serial-brand strong, .header-divider, .serial-header h1 { display: none; }
-  .serial-header:has(.connected) { height: auto; min-height: 64px; padding-block: 6px; flex-wrap: wrap; gap: 6px; }
-  .connection-state.connected { order: 1; width: 100%; justify-content: center; }
+  .serial-header:has(.has-port) { height: auto; min-height: 64px; padding-block: 6px; flex-wrap: wrap; gap: 6px; }
+  .connection-state.has-port { order: 1; width: 100%; justify-content: center; }
   .serial-header .secondary-button, .serial-header .primary-button { padding: 0 10px; font-size: 0; }
   .serial-header button svg { margin: 0; }
   .serial-workspace { height: auto; min-height: calc(100vh - 64px); grid-template-columns: 1fr; }

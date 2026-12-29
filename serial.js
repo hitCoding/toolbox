@@ -1,12 +1,14 @@
 const { t } = toolboxLocale;
 const elements = Object.fromEntries([
-  "connectButton", "disconnectButton", "connectionState", "baudRate", "dataBits", "stopBits", "parity", "flowControl",
+  "connectButton", "selectPortButton", "connectionState", "baudRate", "dataBits", "stopBits", "parity", "flowControl",
   "dtr", "rts", "receiveTimeout", "rxBytes", "txBytes", "receiveMode", "timestamp", "autoScroll", "exportLog", "clearLog", "terminalOutput",
   "aliasField", "portAlias", "sendInterval", "repeatButton",
   "sendForm", "sendInput", "sendMode", "lineEnding", "sendButton", "unsupported", "serialToast"
 ].map(id => [id, document.getElementById(id)]));
 
 let port = null;
+let lastPort = null;
+const settings = [elements.baudRate, elements.dataBits, elements.stopBits, elements.parity, elements.flowControl];
 const portLabels = new WeakMap();
 let nextPortNumber = 1;
 let repeatJob = null;
@@ -79,8 +81,8 @@ function queueReceived(value) {
 }
 
 function describePort(english = document.documentElement.lang === "en") {
-  const { number, alias } = portLabels.get(port);
-  const info = port.getInfo?.() || {};
+  const { number, alias } = portLabels.get(lastPort);
+  const info = lastPort.getInfo?.() || {};
   const usbId = value => value.toString(16).toUpperCase().padStart(4, "0");
   const parts = [alias, english ? `Session port #${number}` : `本页串口 #${number}`];
   if (info.usbVendorId != null && info.usbProductId != null) {
@@ -93,7 +95,13 @@ function describePort(english = document.documentElement.lang === "en") {
 
 function renderConnectionStatus() {
   const connected = elements.connectionState.classList.contains("connected");
-  const status = connected ? t("已连接", "Connected") + " · " + describePort() : t("未连接", "Disconnected");
+  const state = connected ? t("已连接", "Connected") : t("未连接", "Disconnected");
+  const status = lastPort ? state + " · " + describePort() : state;
+  elements.connectionState.classList.toggle("has-port", Boolean(lastPort));
+  const action = connected ? t("断开", "Disconnect") : t("连接", "Connect");
+  elements.connectButton.querySelector("span").textContent = action;
+  elements.connectButton.setAttribute("aria-label", action);
+  elements.connectButton.classList.toggle("is-connected", connected);
   elements.connectionState.querySelector("b").textContent = status;
   elements.connectionState.title = status;
 }
@@ -115,23 +123,31 @@ function renderSendControls() {
 function setConnected(connected) {
   elements.connectionState.classList.toggle("connected", connected);
   renderConnectionStatus();
-  elements.connectButton.disabled = connected;
-  elements.disconnectButton.disabled = !connected;
+  elements.connectButton.disabled = !lastPort;
+  elements.selectPortButton.disabled = connected;
   elements.aliasField.hidden = !connected;
   renderSendControls();
-  [elements.baudRate, elements.dataBits, elements.stopBits, elements.parity, elements.flowControl].forEach(input => input.disabled = connected);
+  settings.forEach(input => input.disabled = connected);
 }
 
-async function connect() {
+async function connect(choosePort) {
   elements.connectButton.disabled = true;
+  elements.selectPortButton.disabled = true;
+  settings.forEach(input => input.disabled = true);
   try {
     resetReceiveBuffer();
     decoder = new TextDecoder();
-    const selected = await navigator.serial.requestPort();
+    const selected = choosePort ? await navigator.serial.requestPort() : lastPort;
+    lastPort = selected;
+    if (!portLabels.has(selected)) portLabels.set(selected, { number: nextPortNumber++, alias: "" });
     const baud = elements.baudRate.value;
     await selected.open({ baudRate: Number(baud), dataBits: Number(elements.dataBits.value), stopBits: Number(elements.stopBits.value), parity: elements.parity.value, flowControl: elements.flowControl.value });
+    if (selected !== lastPort) {
+      await selected.close();
+      setConnected(false);
+      return;
+    }
     port = selected;
-    if (!portLabels.has(port)) portLabels.set(port, { number: nextPortNumber++, alias: "" });
     elements.portAlias.value = portLabels.get(port).alias;
     keepReading = true;
     setConnected(true);
@@ -164,7 +180,7 @@ async function disconnect() {
   if (!port || disconnecting) return;
   disconnecting = true;
   keepReading = false;
-  elements.disconnectButton.disabled = true;
+  elements.connectButton.disabled = true;
   stopRepeat();
   if (pendingWrite) await pendingWrite;
   if (reader) { try { await reader.cancel(); } catch {} }
@@ -274,8 +290,8 @@ function bindSegmented(container, callback) {
   }));
 }
 
-elements.connectButton.addEventListener("click", connect);
-elements.disconnectButton.addEventListener("click", disconnect);
+elements.connectButton.addEventListener("click", () => port ? disconnect() : connect(false));
+elements.selectPortButton.addEventListener("click", () => connect(true));
 elements.sendForm.addEventListener("submit", send);
 elements.sendInput.addEventListener("keydown", event => { if (event.ctrlKey && event.key === "Enter") elements.sendForm.requestSubmit(); });
 [elements.dtr, elements.rts].forEach(input => input.addEventListener("change", updateSignals));
@@ -297,8 +313,17 @@ elements.exportLog.addEventListener("click", () => {
   const link = document.createElement("a"); link.href = URL.createObjectURL(blob); link.download = `serial-${new Date().toISOString().replace(/[:.]/g, "-")}.log`; link.click(); URL.revokeObjectURL(link.href);
 });
 window.addEventListener("beforeunload", () => { if (port) disconnect(); });
-if ("serial" in navigator) navigator.serial.addEventListener("disconnect", event => { if (event.target === port) disconnect(); });
-else elements.unsupported.hidden = false;
+if ("serial" in navigator) {
+  navigator.serial.addEventListener("disconnect", event => {
+    if (event.target !== lastPort) return;
+    lastPort = null;
+    if (port) disconnect();
+    else {
+      elements.connectButton.disabled = true;
+      renderConnectionStatus();
+    }
+  });
+} else elements.unsupported.hidden = false;
 setConnected(false);
 window.addEventListener("load", refreshIcons);
 document.addEventListener("toolbox-language-change", () => {
