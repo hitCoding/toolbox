@@ -2,10 +2,16 @@ const { t } = toolboxLocale;
 const elements = Object.fromEntries([
   "connectButton", "disconnectButton", "connectionState", "baudRate", "dataBits", "stopBits", "parity", "flowControl",
   "dtr", "rts", "receiveTimeout", "rxBytes", "txBytes", "receiveMode", "timestamp", "autoScroll", "exportLog", "clearLog", "terminalOutput",
+  "aliasField", "portAlias", "sendInterval", "repeatButton",
   "sendForm", "sendInput", "sendMode", "lineEnding", "sendButton", "unsupported", "serialToast"
 ].map(id => [id, document.getElementById(id)]));
 
 let port = null;
+const portLabels = new WeakMap();
+let nextPortNumber = 1;
+let repeatJob = null;
+let pendingWrite = null;
+let disconnecting = false;
 let reader = null;
 let keepReading = false;
 let receiveMode = "text";
@@ -72,9 +78,38 @@ function queueReceived(value) {
   else receiveFlushTimer = setTimeout(flushReceiveBuffer, timeout);
 }
 
+function describePort(english = document.documentElement.lang === "en") {
+  const { number, alias } = portLabels.get(port);
+  const info = port.getInfo?.() || {};
+  const usbId = value => value.toString(16).toUpperCase().padStart(4, "0");
+  const parts = [alias, english ? `Session port #${number}` : `本页串口 #${number}`];
+  if (info.usbVendorId != null && info.usbProductId != null) {
+    parts.push(`USB ${usbId(info.usbVendorId)}:${usbId(info.usbProductId)}`);
+  } else if (info.bluetoothServiceClassId) {
+    parts.push("Bluetooth");
+  }
+  return parts.filter(Boolean).join(" · ");
+}
+
 function renderConnectionStatus() {
   const connected = elements.connectionState.classList.contains("connected");
-  elements.connectionState.querySelector("b").textContent = connected ? t("已连接", "Connected") : t("未连接", "Disconnected");
+  const status = connected ? t("已连接", "Connected") + " · " + describePort() : t("未连接", "Disconnected");
+  elements.connectionState.querySelector("b").textContent = status;
+  elements.connectionState.title = status;
+}
+
+function renderSendControls() {
+  const connected = keepReading && !disconnecting;
+  const repeating = Boolean(repeatJob);
+  elements.repeatButton.textContent = repeating ? t("停止发送", "Stop") : t("定时发送", "Repeat");
+  elements.repeatButton.setAttribute("aria-pressed", String(repeating));
+  elements.repeatButton.disabled = !connected || (!repeating && Boolean(pendingWrite));
+  elements.sendInterval.disabled = repeating;
+  elements.sendInput.disabled = !connected;
+  elements.sendInput.readOnly = repeating;
+  elements.sendButton.disabled = !connected || repeating || Boolean(pendingWrite);
+  elements.lineEnding.disabled = repeating || sendMode === "hex";
+  for (const button of elements.sendMode.querySelectorAll("button")) button.disabled = repeating;
 }
 
 function setConnected(connected) {
@@ -82,22 +117,31 @@ function setConnected(connected) {
   renderConnectionStatus();
   elements.connectButton.disabled = connected;
   elements.disconnectButton.disabled = !connected;
-  elements.sendInput.disabled = !connected;
-  elements.sendButton.disabled = !connected;
+  elements.aliasField.hidden = !connected;
+  renderSendControls();
   [elements.baudRate, elements.dataBits, elements.stopBits, elements.parity, elements.flowControl].forEach(input => input.disabled = connected);
 }
 
 async function connect() {
+  elements.connectButton.disabled = true;
   try {
     resetReceiveBuffer();
     decoder = new TextDecoder();
-    port = await navigator.serial.requestPort();
-    await port.open({ baudRate: Number(elements.baudRate.value), dataBits: Number(elements.dataBits.value), stopBits: Number(elements.stopBits.value), parity: elements.parity.value, flowControl: elements.flowControl.value });
-    await updateSignals(); setConnected(true);
+    const selected = await navigator.serial.requestPort();
     const baud = elements.baudRate.value;
-    appendLine("system", `串口已连接 · ${baud} baud`, `Serial connected · ${baud} baud`);
-    keepReading = true; readLoop();
+    await selected.open({ baudRate: Number(baud), dataBits: Number(elements.dataBits.value), stopBits: Number(elements.stopBits.value), parity: elements.parity.value, flowControl: elements.flowControl.value });
+    port = selected;
+    if (!portLabels.has(port)) portLabels.set(port, { number: nextPortNumber++, alias: "" });
+    elements.portAlias.value = portLabels.get(port).alias;
+    keepReading = true;
+    setConnected(true);
+    await updateSignals();
+    if (!keepReading || selected !== port) return;
+    appendLine("system", `串口已连接 · ${describePort(false)} · ${baud} baud`, `Serial connected · ${describePort(true)} · ${baud} baud`);
+    readLoop();
   } catch (error) {
+    port = null;
+    setConnected(false);
     if (error.name !== "NotFoundError") appendLine("error", `连接失败：${error.message}`, `Connection failed: ${error.message}`);
   }
 }
@@ -117,11 +161,17 @@ async function readLoop() {
 }
 
 async function disconnect() {
+  if (!port || disconnecting) return;
+  disconnecting = true;
   keepReading = false;
+  elements.disconnectButton.disabled = true;
+  stopRepeat();
+  if (pendingWrite) await pendingWrite;
   if (reader) { try { await reader.cancel(); } catch {} }
   if (port) { try { await port.close(); } catch {} }
   if (receiveMode === "text") receiveTextBuffer += decoder.decode();
   flushReceiveBuffer();
+  disconnecting = false;
   port = null; setConnected(false); appendLine("system", "串口已断开", "Serial disconnected");
 }
 
@@ -137,25 +187,86 @@ function parseHex(value) {
   return new Uint8Array(clean.match(/.{2}/g).map(byte => parseInt(byte, 16)));
 }
 
-async function send(event) {
-  event.preventDefault();
-  if (!port?.writable || !elements.sendInput.value) return;
-  try {
-    let data;
-    if (sendMode === "hex") data = parseHex(elements.sendInput.value);
-    else {
-      const endings = { none: "", lf: "\n", cr: "\r", crlf: "\r\n" };
-      data = new TextEncoder().encode(elements.sendInput.value + endings[elements.lineEnding.value]);
-    }
+function prepareMessage() {
+  const input = elements.sendInput.value;
+  if (!input) {
+    elements.sendInput.focus();
+    toast(t("请输入要发送的数据", "Enter data to send"));
+    return null;
+  }
+  if (sendMode === "hex") {
+    const data = parseHex(input);
     if (!data) {
       appendLine("error", "HEX 数据必须由完整的十六进制字节组成", "Hex input must contain complete hexadecimal bytes");
-      return;
+      return null;
     }
+    return { data, display: hex(data) };
+  }
+  const endings = { none: "", lf: "\n", cr: "\r", crlf: "\r\n" };
+  return { data: new TextEncoder().encode(input + endings[elements.lineEnding.value]), display: input };
+}
+
+async function writeMessage({ data, display }) {
+  try {
+    if (!port?.writable) throw new Error(t("串口不可写", "Port is not writable"));
     const writer = port.writable.getWriter();
     try { await writer.write(data); } finally { writer.releaseLock(); }
-    txCount += data.byteLength; elements.txBytes.textContent = formatBytes(txCount); appendLine("tx", sendMode === "hex" ? hex(data) : elements.sendInput.value); elements.sendInput.value = "";
-  } catch (error) { appendLine("error", `发送失败：${error.message}`, `Send failed: ${error.message}`); }
+    txCount += data.byteLength;
+    elements.txBytes.textContent = formatBytes(txCount);
+    appendLine("tx", display);
+    return true;
+  } catch (error) {
+    appendLine("error", `发送失败：${error.message}`, `Send failed: ${error.message}`);
+    return false;
+  }
 }
+
+async function transmit(message) {
+  pendingWrite = writeMessage(message);
+  renderSendControls();
+  const success = await pendingWrite;
+  pendingWrite = null;
+  renderSendControls();
+  return success;
+}
+
+async function send(event) {
+  event.preventDefault();
+  if (elements.sendButton.disabled) return;
+  const input = elements.sendInput.value;
+  const message = prepareMessage();
+  if (message && await transmit(message) && elements.sendInput.value === input) elements.sendInput.value = "";
+}
+
+function stopRepeat() {
+  if (repeatJob) clearTimeout(repeatJob.timer);
+  repeatJob = null;
+  renderSendControls();
+}
+
+async function repeatSend(job) {
+  const started = performance.now();
+  const success = await transmit(job.message);
+  if (repeatJob !== job) return;
+  if (!success) return stopRepeat();
+  const delay = Math.max(0, job.interval - (performance.now() - started));
+  job.timer = setTimeout(() => repeatSend(job), delay);
+}
+
+elements.repeatButton.addEventListener("click", () => {
+  if (repeatJob) return stopRepeat();
+  if (!elements.sendInterval.reportValidity()) return;
+  const message = prepareMessage();
+  if (!message) return;
+  repeatJob = { message, interval: elements.sendInterval.valueAsNumber };
+  repeatSend(repeatJob);
+});
+
+elements.portAlias.addEventListener("input", () => {
+  if (!port) return;
+  portLabels.get(port).alias = elements.portAlias.value.trim();
+  renderConnectionStatus();
+});
 
 function bindSegmented(container, callback) {
   container.querySelectorAll("button").forEach(button => button.addEventListener("click", () => {
@@ -188,10 +299,11 @@ elements.exportLog.addEventListener("click", () => {
 window.addEventListener("beforeunload", () => { if (port) disconnect(); });
 if ("serial" in navigator) navigator.serial.addEventListener("disconnect", event => { if (event.target === port) disconnect(); });
 else elements.unsupported.hidden = false;
-renderConnectionStatus();
+setConnected(false);
 window.addEventListener("load", refreshIcons);
 document.addEventListener("toolbox-language-change", () => {
   renderConnectionStatus();
+  renderSendControls();
   elements.serialToast.classList.remove("visible");
   for (const line of elements.terminalOutput.querySelectorAll("[data-en-log]")) {
     line.textContent = t(line.dataset.zhLog, line.dataset.enLog);

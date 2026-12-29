@@ -5,7 +5,9 @@
 .header-divider { width: 1px; height: 24px; margin: 0 4px; background: #464b54; }
 .serial-header h1 { margin: 0; font-size: 15px; font-weight: 650; }
 .connection-state { margin-left: auto; display: flex; align-items: center; gap: 7px; color: #abb0ba; font-size: 12px; }
-.connection-state span { width: 7px; height: 7px; border-radius: 50%; background: #747b86; }
+.connection-state { min-width: 0; }
+.connection-state b { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.connection-state span { flex-shrink: 0; width: 7px; height: 7px; border-radius: 50%; background: #747b86; }
 .connection-state.connected { color: #9bddc8; }
 .connection-state.connected span { background: #42b493; box-shadow: 0 0 0 4px rgba(66,180,147,.13); }
 .serial-header .primary-button { margin-left: 0; }
@@ -19,8 +21,10 @@
 .panel-title h2 { margin: 0; font-size: 12px; text-transform: uppercase; color: #414650; }
 .panel-title svg { width: 16px; color: #8a909b; }
 .serial-settings label { display: grid; gap: 6px; margin-top: 12px; color: #606570; font-size: 11px; }
-.serial-settings select, .send-options select { height: 36px; padding: 0 9px; border: 1px solid #d7dae0; border-radius: 5px; color: #24272d; background: #fff; outline: none; }
-.serial-settings select:focus, .send-options select:focus { border-color: #176b5b; }
+#aliasField[hidden] { display: none; }
+#portAlias { width: 100%; min-width: 0; }
+#portAlias, .serial-settings select, .send-options select { height: 36px; padding: 0 9px; border: 1px solid #d7dae0; border-radius: 5px; color: #24272d; background: #fff; outline: none; }
+#portAlias:focus, .serial-settings select:focus, .send-options select:focus { border-color: #176b5b; }
 .setting-hint { margin: 8px 0 0; color: #8b9099; font-size: 9px; line-height: 1.5; }
 .field-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .switch-row { grid-template-columns: 1fr auto !important; align-items: center; cursor: pointer; }
@@ -55,7 +59,21 @@
 .send-panel { min-height: 0; border-top: 1px solid #2b2f36; background: #202329; }
 .send-panel textarea { display: block; width: 100%; min-height: 70px; resize: vertical; padding: 12px 14px; border: 0; border-bottom: 1px solid #2f343d; outline: 0; color: #e3e6ea; background: #191c21; font: 12px/1.5 ui-monospace, SFMono-Regular, Menlo, monospace; }
 .send-panel textarea:disabled { opacity: .5; }
-.send-options { height: 48px; display: flex; align-items: center; gap: 10px; padding: 0 12px; }
+.send-options { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 7px 10px; container-type: inline-size; }
+.repeat-controls, .repeat-controls label { display: flex; align-items: center; gap: 6px; color: #b9bec6; font-size: 11px; }
+.repeat-controls input, .repeat-controls button { height: 32px; border: 1px solid #484f5b; border-radius: 5px; background: #282c33; color: #eef0f4; padding: 0 8px; }
+.repeat-controls input { width: 82px; }
+.repeat-controls button[aria-pressed="true"] { background: #713731; border-color: #bd665a; color: white; }
+.repeat-controls :disabled, .send-options .segmented button:disabled { opacity: .55; cursor: not-allowed; }
+@container (max-width: 640px) {
+  .send-options > span { display: none; }
+}
+@container (max-width: 555px) {
+  .repeat-controls { order: 1; width: 100%; justify-content: space-between; }
+  .send-options .segmented button { min-width: 36px; }
+  .send-options select { padding: 0 3px; max-width: 85px; }
+  .send-options .send-button { padding: 0 7px; }
+}
 .send-options select { height: 32px; border-color: #3a3f48; color: #b9bec6; background: #282c33; font-size: 10px; }
 .send-options > span { color: #68707b; font-size: 9px; }
 .send-button { min-height: 34px; margin-left: auto; padding: 0 14px; font-size: 11px; }
@@ -69,7 +87,9 @@
 @media (max-width: 720px) {
   .serial-body { height: auto; overflow: auto; }
   .serial-header { position: sticky; top: 0; z-index: 4; padding: 0 12px; }
-  .serial-brand strong, .header-divider, .serial-header h1, .connection-state b { display: none; }
+  .serial-brand strong, .header-divider, .serial-header h1 { display: none; }
+  .serial-header:has(.connected) { height: auto; min-height: 64px; padding-block: 6px; flex-wrap: wrap; gap: 6px; }
+  .connection-state.connected { order: 1; width: 100%; justify-content: center; }
   .serial-header .secondary-button, .serial-header .primary-button { padding: 0 10px; font-size: 0; }
   .serial-header button svg { margin: 0; }
   .serial-workspace { height: auto; min-height: calc(100vh - 64px); grid-template-columns: 1fr; }

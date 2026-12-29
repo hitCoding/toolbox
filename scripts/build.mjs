@@ -92,6 +92,7 @@ function pageMarkup(page, lang, index) {
   const url = origin + pathFor(page.slug, lang);
   const alternate = pathFor(page.slug, otherLang);
   const standalone = standaloneTools.has(page.tool);
+  const toolVersion = page.tool === "serial" ? 3 : 2;
   const tool = standalone || page.tool === "serial" ? page.tool : page.tool ? "codec" : "";
   const related = (page.related || []).map(slug => {
     const item = pages.find(entry => entry.slug === slug);
@@ -121,11 +122,11 @@ function pageMarkup(page, lang, index) {
     <meta property="og:url" content="${url}">
     <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
     <link rel="stylesheet" href="/styles.css?v=20261209-2">
-    ${tool ? `<link rel="stylesheet" href="/${standalone ? "instrument" : tool}.css?v=2">` : ""}
+    ${tool ? `<link rel="stylesheet" href="/${standalone ? "instrument" : tool}.css?v=${toolVersion}">` : ""}
     <link rel="stylesheet" href="/search-pages.css?v=20261212-reading">
     ${tool && !standalone ? '<script src="https://unpkg.com/lucide@0.468.0/dist/umd/lucide.min.js" defer></script>' : ""}
     <script src="/i18n.js?v=${version}" defer></script>
-    ${tool ? `<script src="/${tool}.js?v=2" ${tool === "serial" ? "defer" : 'type="module"'}></script>` : ""}
+    ${tool ? `<script src="/${tool}.js?v=${toolVersion}" ${tool === "serial" ? "defer" : 'type="module"'}></script>` : ""}
   </head>
   <body class="search-page${tool === "serial" ? " serial-landing" : ""}${isReadingPage ? " reading-page" : ""}">
     <header class="search-header">

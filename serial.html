@@ -8,10 +8,10 @@
     <title data-en="Serial Console · Toolbox">串口调试 · Toolbox</title>
     <link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
     <link rel="stylesheet" href="styles.css?v=20261209-2" />
-    <link rel="stylesheet" href="serial.css?v=20261209" />
+    <link rel="stylesheet" href="serial.css?v=3" />
     <script src="https://unpkg.com/lucide@0.468.0/dist/umd/lucide.min.js" defer></script>
     <script src="i18n.js?v=20261209-2" defer></script>
-    <script src="serial.js?v=20261209" defer></script>
+    <script src="serial.js?v=3" defer></script>
   </head>
   <body class="serial-body">
     <header class="serial-header">
@@ -31,6 +31,9 @@
       <aside class="serial-settings">
         <section>
           <div class="panel-title"><h2 data-en="Connection">连接参数</h2><i data-lucide="settings-2"></i></div>
+          <label id="aliasField" hidden><span data-en="Port alias (optional)">串口别名（可选）</span>
+            <input id="portAlias" maxlength="30" placeholder="例如 COM3 或开发板 A" data-en-placeholder="e.g. COM3 or Board A" />
+          </label>
           <label><span data-en="Baud rate">波特率</span><select id="baudRate">
             <option>50</option><option>75</option><option>110</option><option>134</option><option>150</option><option>200</option><option>300</option><option>600</option><option>1200</option><option>1800</option><option>2400</option><option>4800</option>
             <option>9600</option><option>19200</option><option>38400</option><option>57600</option><option selected>115200</option><option>230400</option><option>460800</option><option>921600</option>
@@ -77,11 +80,17 @@
           <button class="icon-button" id="clearLog" aria-label="清空日志" data-en-aria-label="Clear log" title="清空日志" data-en-title="Clear log"><i data-lucide="trash-2"></i></button>
         </div>
         <div class="terminal-output" id="terminalOutput"><div class="system-line" data-en="Waiting for serial connection">等待串口连接</div></div>
-        <form class="send-panel" id="sendForm">
+        <form class="send-panel" id="sendForm" novalidate>
           <textarea id="sendInput" rows="2" placeholder="输入要发送的数据" data-en-placeholder="Enter data to send" disabled></textarea>
           <div class="send-options">
             <div class="segmented" id="sendMode"><button type="button" class="active" data-mode="text" data-en="Text">文本</button><button type="button" data-mode="hex">HEX</button></div>
             <select id="lineEnding" aria-label="行结束符" data-en-aria-label="Line ending"><option value="none" data-en="None">无结束符</option><option value="lf">LF</option><option value="cr">CR</option><option value="crlf" selected>CRLF</option></select>
+            <div class="repeat-controls">
+              <label><span data-en="Interval">间隔</span>
+                <input type="number" id="sendInterval" min="10" max="3600000" step="1" value="1000" required /> ms
+              </label>
+              <button type="button" id="repeatButton" aria-pressed="false" disabled>定时发送</button>
+            </div>
             <span>Ctrl + Enter</span>
             <button class="primary-button send-button" id="sendButton" disabled aria-label="发送" data-en-aria-label="Send"><i data-lucide="send"></i><span data-en="Send">发送</span></button>
           </div>
