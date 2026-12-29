@@ -1,7 +1,10 @@
 <section class="instrument" aria-label="串口绘图控制台" data-en-aria-label="Serial plotting console">
   <div class="instrument-actions">
     <label><span data-en="Baud rate">波特率</span>
-      <select id="plotBaud"><option>9600</option><option>19200</option><option>38400</option><option>57600</option><option selected>115200</option><option>230400</option><option>460800</option><option>921600</option></select>
+      <select id="plotBaud">
+        <option>50</option><option>75</option><option>110</option><option>134</option><option>150</option><option>200</option><option>300</option><option>600</option><option>1200</option><option>1800</option><option>2400</option><option>4800</option>
+        <option>9600</option><option>19200</option><option>38400</option><option>57600</option><option selected>115200</option><option>230400</option><option>460800</option><option>921600</option>
+      </select>
     </label>
     <button id="plotConnect" class="primary-button" type="button" data-en="Connect serial">连接串口</button>
     <button id="plotDemo" class="secondary-button" type="button" data-en="Stop demo">停止演示</button>
